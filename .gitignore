@@ -1,0 +1,49 @@
+// vayan incluyendo los archivos de configuración y dependencias de Node.js o la base de datos que no queremos subir al repositorio cuidado con subir algo que no es debido y revisen si lo que yo inclui si debe ir en el resporitorio si debe ir quitenlo de aca para evitar errores Por ejemplo, si estamos usando Node.js, podemos incluir:
+
+# Dependencias (frontend y backend)
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Builds y compilaciones
+frontend/dist/
+frontend/dist-ssr/
+frontend/build/
+backend/dist/
+backend/build/
+*.local
+
+# Variables de entorno y secretos (conservar .env.example)
+.env
+.env.*
+!.env.example
+!.env.*.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Base de datos / archivos locales de respaldo o dumps
+*.sqlite
+*.sqlite3
+*.db
+*.sql.bak
+*.dump
+dump.rdb
+
+# Archivos temporales del sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+.vscode/*
+!.vscode/extensions.json
+.idea/
+ignorenlo.txt
