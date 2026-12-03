@@ -10,6 +10,8 @@ yarn-error.log*
 pnpm-debug.log*
 
 # Builds y compilaciones
+dist/
+build/
 frontend/dist/
 frontend/dist-ssr/
 frontend/build/
@@ -30,6 +32,7 @@ backend/.env.*
 !backend/.env.example
 
 # Base de datos / archivos locales de respaldo o dumps
+postgrest.conf
 *.sqlite
 *.sqlite3
 *.db

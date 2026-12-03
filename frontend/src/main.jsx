@@ -3,10 +3,13 @@ import ReactDOM from "react-dom/client";
 import "bulma/css/bulma.min.css";
 import "./shared/theme/app.css";
 import App from "./App.jsx";
+import { AuthProvider } from "./app/providers/AuthProvider.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <App />
+    <AuthProvider>
+      <App />
+    </AuthProvider>
   </React.StrictMode>,
 );
 
