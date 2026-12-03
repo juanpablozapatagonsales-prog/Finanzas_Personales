@@ -1,10 +1,10 @@
 // Service Worker - Finanzas Personales
 // Estrategia: app shell precacheado + caché dinámico de estáticos (offline).
 // Las llamadas a la API NUNCA se cachean (datos financieros privados).
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `finanzas-shell-${VERSION}`;
 const RUNTIME_CACHE = `finanzas-runtime-${VERSION}`;
-const SHELL_FILES = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
+const SHELL_FILES = ['/', '/index.html', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -30,6 +30,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // API en otro dominio: no tocar
   if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname === '/manifest.json' || url.pathname === '/favicon.svg') return;
 
   // Navegación: red primero, y si no hay conexión, el shell cacheado
   if (request.mode === 'navigate') {

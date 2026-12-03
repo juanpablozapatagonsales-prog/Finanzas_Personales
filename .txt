@@ -1,0 +1,199 @@
+GUÍA DE TRABAJO EN EQUIPO - VERTICAL SLIDER
+Herramientas: VS Code, Git/GitHub, Neon (base de datos), PostgREST (API), React (pantalla)
+
+IDEA GENERAL
+- Git guarda los ARCHIVOS (código y archivos .sql).
+- Neon guarda la BASE DE DATOS real.
+- Subir algo a Git NO crea la tabla en Neon. Hay que ejecutar el .sql en Neon.
+- Cada persona trabaja en su propia rama de Git y su propia rama de Neon.
+- Solo el líder toca la rama main de Neon y aprueba lo que entra a develop.
+
+REPARTO
+- Juan (líder): tabla users + preparar todo + revisar y unir.
+- Compañero 1: tabla slides (las diapositivas del slider).
+- Compañero 2: tabla categorias.
+- Compañero 3: tabla favoritos.
+- Compañero 4: pantalla principal del slider vertical.
+
+====================================================
+PARTE 1 - LO QUE HACE EL LÍDER PRIMERO (antes que todos)
+====================================================
+
+Paso 1. Crear el repositorio en GitHub.
+  - Entra a GitHub, botón "New repository", ponle nombre al proyecto.
+  - Ve a Settings > Collaborators e invita a los 4 compañeros.
+
+Paso 2. Clonar el repositorio en tu computador.
+  - Abre la terminal de VS Code y escribe:
+      git clone URL_DEL_REPO
+      cd nombre-del-repo
+
+Paso 3. Crear las carpetas del proyecto.
+  - Dentro del repo crea estas carpetas:
+      db
+      api
+      frontend
+
+Paso 4. Crear el archivo .gitignore (en la raíz) con este contenido:
+      .env
+      postgrest.conf
+      node_modules
+  - Esto evita subir las claves de la base de datos.
+
+Paso 5. Crear la rama develop y subirla:
+      git checkout -b develop
+      git add .
+      git commit -m "estructura inicial"
+      git push -u origin develop
+
+Paso 6. Crear la tabla users en Neon (rama main).
+  - Entra a Neon > tu proyecto > SQL Editor (asegúrate de estar en la rama main).
+  - Ejecuta el SQL de tu tabla, por ejemplo:
+      CREATE TABLE users (
+        id SERIAL PRIMARY KEY,
+        nombre TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL
+      );
+  - Guarda ese mismo SQL en el archivo db/01_users.sql.
+
+Paso 7. Crear el rol de la API en main (para que todos lo hereden):
+      CREATE ROLE web_anon NOLOGIN;
+      GRANT USAGE ON SCHEMA public TO web_anon;
+      GRANT SELECT, INSERT, UPDATE, DELETE ON users TO web_anon;
+      GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO web_anon;
+  - Guarda también esto en db/00_roles.sql.
+
+Paso 8. Crear el README.md en la raíz con:
+  - Las tablas de cada persona y sus campos (los acuerdan en el grupo).
+  - Las reglas de este documento.
+
+Paso 9. Subir todo a develop:
+      git add .
+      git commit -m "tabla users y roles"
+      git push
+
+Paso 10. Avisar en el grupo: "Ya está develop listo, hagan pull y empiecen".
+
+Paso 11. Proteger develop (opcional pero recomendado):
+  - GitHub > Settings > Branches > Add rule > rama develop > exigir pull request.
+
+Paso 12. Hacer tu propia parte (tabla users completa):
+  - Crea tu rama:  git checkout -b feature/users
+  - Sigue los pasos 4 al 9 de la PARTE 2 (API y pantalla de users).
+
+Paso 13. Tu trabajo durante el proyecto:
+  - Revisar los pull requests de los compañeros en GitHub y aprobarlos.
+  - Cuando apruebes uno, ejecutar su archivo .sql en la rama main de Neon.
+  - Avisar al grupo cuando main cambie.
+
+====================================================
+PARTE 2 - PASOS PARA CADA COMPAÑERO (1, 2, 3 y 4)
+====================================================
+(Cada uno cambia "nombre" por su nombre y "tabla" por la suya)
+
+Paso 1. Aceptar la invitación de GitHub (llega por correo).
+
+Paso 2. Clonar el repositorio:
+      git clone URL_DEL_REPO
+      cd nombre-del-repo
+
+Paso 3. Traer develop y crear TU rama de Git:
+      git checkout develop
+      git pull origin develop
+      git checkout -b feature/nombre
+
+Paso 4. Crear TU rama en Neon.
+  - Neon > tu proyecto > Branches > Create branch.
+  - Nombre: dev-nombre. Créala desde main.
+  - Así ya trae la tabla users y el rol web_anon.
+  - Entra a tu rama y copia la "connection string" (cadena de conexión).
+  - No la compartas con nadie ni la subas a GitHub.
+
+Paso 5. Crear TU tabla.
+  - Crea el archivo db/02_tabla.sql (el número cambia por persona: 02, 03, 04).
+  - Escribe el CREATE TABLE de tu tabla.
+  - Cópialo y ejecútalo en Neon > SQL Editor (en TU rama dev-nombre).
+  - Luego dale permiso a la API (en tu rama de Neon y también guárdalo en el .sql):
+      GRANT SELECT, INSERT, UPDATE, DELETE ON tabla TO web_anon;
+      GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO web_anon;
+
+Paso 6. Preparar PostgREST (tu API).
+  - Descarga PostgREST desde github.com/PostgREST/postgrest/releases
+    (el de tu sistema operativo) y ponlo en la carpeta api.
+  - En la carpeta api crea el archivo postgrest.conf con:
+      db-uri = "TU_CADENA_DE_CONEXION_DE_TU_RAMA"
+      db-schemas = "public"
+      db-anon-role = "web_anon"
+      server-port = 3000
+  - Este archivo está en .gitignore, no se sube.
+
+Paso 7. Probar la API.
+  - En la terminal, dentro de la carpeta api:
+      ./postgrest postgrest.conf
+  - Abre en el navegador: http://localhost:3000/tabla
+  - Si ves una lista (aunque esté vacía []), funciona.
+  - Para insertar un dato de prueba usa la pestaña SQL Editor de Neon.
+
+Paso 8. Hacer TU pantalla en React.
+  - En la terminal:
+      cd frontend
+      npm install
+      npm run dev
+  - Crea un componente en frontend/src/components, por ejemplo Tabla.jsx.
+  - Pide los datos a la API:
+      fetch("http://localhost:3000/tabla")
+        .then(res => res.json())
+        .then(data => setDatos(data));
+  - Haz solo TU archivo, no edites los componentes de otros.
+
+Paso 9. Subir tu trabajo (hazlo seguido, no esperes al final):
+      git add .
+      git commit -m "agrego tabla y componente de nombre"
+      git push origin feature/nombre
+
+Paso 10. Pull request.
+  - En GitHub aparece el botón "Compare & pull request".
+  - Base: develop. Compare: feature/nombre.
+  - Escribe qué hiciste y avisa al líder.
+
+Paso 11. Esperar la aprobación del líder.
+  - Si te pide cambios, los haces en tu misma rama y vuelves a hacer push.
+
+Paso 12. Antes de empezar cada día de trabajo:
+      git checkout develop
+      git pull origin develop
+      git checkout feature/nombre
+      git merge develop
+  - Así recibes los cambios de los demás.
+
+====================================================
+ROL ESPECIAL - COMPAÑERO 4 (pantalla principal del slider)
+====================================================
+- No tiene tabla propia. Su trabajo es el slider vertical en React.
+- Consume la tabla slides del Compañero 1 con:
+      fetch("http://localhost:3000/slides")
+- Mientras el Compañero 1 termina, puede usar datos falsos en una lista
+  dentro del código para ir avanzando.
+- Crea el componente VerticalSlider.jsx y la página principal que une
+  los componentes de los demás.
+- Cuando el Compañero 1 suba su tabla, hace pull de develop, ejecuta
+  db/02_slides.sql en su rama de Neon, e inserta algunas filas de prueba.
+
+====================================================
+REGLAS DE ORO
+====================================================
+1. Todo cambio a la base se escribe en un archivo .sql y se sube a Git.
+   Si solo lo hiciste en la web de Neon, los demás no se enteran.
+2. Cada uno edita solo SUS tablas y SUS componentes.
+3. Nadie toca la rama main de Neon, solo el líder.
+4. Nunca subir claves, .env ni postgrest.conf a GitHub.
+5. Antes de empezar a trabajar siempre hacer pull de develop.
+6. Pull requests pequeños: una cosa por vez.
+7. Si cambias una tabla, avisa en el grupo.
+8. Si algo no funciona, pregunten en el grupo antes de borrar nada.
+
+AL FINAL
+- Cuando todos los pull requests estén en develop, el líder ejecuta en
+  main de Neon todos los .sql en orden (00, 01, 02, 03, 04...).
+- Después se hace el pull request final de develop a main en GitHub.
