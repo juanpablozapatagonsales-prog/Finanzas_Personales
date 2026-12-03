@@ -11,17 +11,23 @@ const pool = mysql.createPool({
   port: process.env.DB_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 10,
-  queueLimit: 0
+  queueLimit: 0,
 });
 
-// Función para verificar la conexión al arrancar
 export const testConnection = async () => {
   try {
     const connection = await pool.getConnection();
-    console.log('✅ Conexión exitosa a MySQL (XAMPP) - Base de datos:', process.env.DB_NAME);
+    console.log(
+      '✅ Conexión exitosa a MySQL (XAMPP) - Base de datos:',
+      process.env.DB_NAME,
+    );
     connection.release();
   } catch (error) {
-    console.error('❌ Error conectando a MySQL:', error.message);
+    const detail =
+      error instanceof Error
+        ? error.message || error.code || error.name
+        : String(error);
+    console.error('❌ Error conectando a MySQL:', detail);
   }
 };
 
