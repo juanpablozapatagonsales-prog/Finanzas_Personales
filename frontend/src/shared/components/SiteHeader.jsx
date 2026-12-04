@@ -8,10 +8,11 @@ const LINKS = {
     ["#funciones", "Funciones"],
     ["#como-funciona", "Cómo funciona"],
   ],
-  app: [
-    ["#/", "Inicio"],
-    ["#/dashboard", "Dashboard"],
-  ],
+ app: [
+  ["#/", "Inicio"],
+  ["#/dashboard", "Dashboard"],
+  ["#/transacciones", "Movimientos"],
+],
 };
 
 export function Logo() {
