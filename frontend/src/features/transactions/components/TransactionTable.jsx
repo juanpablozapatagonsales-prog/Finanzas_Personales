@@ -40,11 +40,9 @@ export default function TransactionTable({
       <div className="box has-text-centered py-6">
         <p className="title is-5 mb-2">Aún no tienes movimientos registrados</p>
         <p className="subtitle is-6 has-text-grey">
-          Haz clic en <strong>+ Nuevo movimiento</strong> para registrar tu primer
-          gasto o ingreso/ahorro.
+          Haz clic en <strong>+ Nuevo movimiento</strong> para registrar tu
+          primer gasto o ingreso/ahorro.
         </p>
-      <div className="notification fp-empty-state">
-        Todavía no tienes movimientos registrados.
       </div>
     );
   }
@@ -69,7 +67,9 @@ export default function TransactionTable({
               return (
                 <tr key={tx.id}>
                   <td>
-                    <span className={`tag ${badge.tagClass}`}>{badge.text}</span>
+                    <span className={`tag ${badge.tagClass}`}>
+                      {badge.text}
+                    </span>
                   </td>
                   <td>{tx.description || "Sin descripción"}</td>
                   <td>{getCategoryName(tx)}</td>

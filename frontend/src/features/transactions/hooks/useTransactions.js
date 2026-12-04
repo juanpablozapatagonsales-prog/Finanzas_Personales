@@ -26,35 +26,6 @@ export function useTransactions() {
       setCategories(catList);
     } catch (err) {
       setError(err.message || "No se pudieron cargar los movimientos.");
-
-import { useState, useEffect, useCallback } from "react";
-
-import {
-  getTransactions,
-  createTransaction,
-  updateTransaction,
-  deleteTransaction,
-} from "../services/transactionsService.js";
-
-export function useTransactions() {
-  const [transactions, setTransactions] = useState([]);
-  const [pagination, setPagination] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [formError, setFormError] = useState("");
-
-  const refreshTransactions = useCallback(async (page = 1) => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const data = await getTransactions(page, 20);
-      setTransactions(data.transactions || []);
-      setPagination(data.pagination || null);
-      return true;
-    } catch (err) {
-      setError(err.message || "No se pudieron cargar los movimientos");
-      return false;
     } finally {
       setLoading(false);
     }
@@ -73,16 +44,6 @@ export function useTransactions() {
       return true;
     } catch (err) {
       setError(err.message || "No se pudo guardar el movimiento.");
-  const addTransaction = async (transaction) => {
-    setError("");
-    setFormError("");
-
-    try {
-      await createTransaction(transaction);
-      await refreshTransactions(1);
-      return true;
-    } catch (err) {
-      setFormError(err.message);
       return false;
     } finally {
       setSaving(false);
@@ -92,30 +53,21 @@ export function useTransactions() {
   const editTransaction = async (id, formValues) => {
     setSaving(true);
     setError("");
-  const editTransaction = async (id, transaction) => {
-    setError("");
-    setFormError("");
-
     try {
       await updateTransactionRequest(id, formValues);
       await loadAll();
       return true;
     } catch (err) {
       setError(err.message || "No se pudo actualizar el movimiento.");
-      setFormError(err.message);
       return false;
     } finally {
       setSaving(false);
     }
   };
 
-  const clearFormError = () => setFormError("");
-
   const removeTransaction = async (id) => {
     setSaving(true);
     setError("");
-    setError("");
-
     try {
       await deleteTransactionRequest(id);
       setTransactions((prev) => prev.filter((item) => item.id !== id));
@@ -131,7 +83,6 @@ export function useTransactions() {
   return {
     transactions,
     categories,
-    pagination,
     loading,
     saving,
     error,
@@ -139,11 +90,5 @@ export function useTransactions() {
     addTransaction,
     editTransaction,
     removeTransaction,
-    formError,
-    addTransaction,
-    editTransaction,
-    removeTransaction,
-    clearFormError,
-    refreshTransactions,
   };
 }
