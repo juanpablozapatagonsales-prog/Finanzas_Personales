@@ -1,53 +1,16 @@
 
-const API_URL = 'http://localhost:4000/api/transactions';
+import { apiClient } from "../../../shared/services/apiClient.js";
 
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
+const BASE_URL = "/api/transactions";
 
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`
-  };
-};
+export const getTransactions = (page = 1, limit = 20) =>
+  apiClient.get(BASE_URL, { page, limit });
 
-const request = async (url, options = {}) => {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...getHeaders(),
-      ...options.headers
-    }
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || 'Error en la solicitud');
-  }
-
-  return data;
-};
-
-// LISTAR
-export const getTransactions = () =>
-  request(API_URL);
-
-// CREAR
 export const createTransaction = (transaction) =>
-  request(API_URL, {
-    method: 'POST',
-    body: JSON.stringify(transaction)
-  });
+  apiClient.post(BASE_URL, transaction);
 
-// ACTUALIZAR
 export const updateTransaction = (id, transaction) =>
-  request(`${API_URL}/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(transaction)
-  });
+  apiClient.put(`${BASE_URL}/${id}`, transaction);
 
-// ELIMINAR
 export const deleteTransaction = (id) =>
-  request(`${API_URL}/${id}`, {
-    method: 'DELETE'
-  });
+  apiClient.delete(`${BASE_URL}/${id}`);
