@@ -14,6 +14,7 @@ body { background:var(--fp-bg); color:var(--fp-text); font-family:var(--bulma-fa
 .has-text-grey { color:var(--fp-muted)!important; }
 .fp-num { font-variant-numeric:tabular-nums; } .fp-income{color:var(--fp-income);} .fp-expense{color:var(--fp-expense);}
 .box { background:var(--fp-surface); color:var(--fp-text); border:1px solid var(--fp-border); border-radius:16px; box-shadow:var(--fp-shadow); transition:transform .25s,box-shadow .25s,background .3s; }
+.notification.fp-empty-state { background:var(--fp-surface); color:var(--fp-text); border:1px solid var(--fp-border); }
 .box.is-hover:hover { transform:translateY(-4px); box-shadow:var(--fp-shadow-lg); }
 
 /* Barra superior + navbar */

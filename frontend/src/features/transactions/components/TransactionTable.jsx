@@ -43,6 +43,8 @@ export default function TransactionTable({
           Haz clic en <strong>+ Nuevo movimiento</strong> para registrar tu primer
           gasto o ingreso/ahorro.
         </p>
+      <div className="notification fp-empty-state">
+        Todavía no tienes movimientos registrados.
       </div>
     );
   }

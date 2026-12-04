@@ -1,5 +1,5 @@
-import pg from 'pg';
-import dotenv from 'dotenv';
+import pg from "pg";
+import dotenv from "dotenv";
 
 dotenv.config();
 
@@ -19,20 +19,28 @@ const pool = new Pool(
 );
 
 // SSL en la nube (DB_SSL=true). Render exige SSL para conexiones externas.
-if (process.env.DB_SSL === 'true') {
+if (process.env.DB_SSL === "true") {
   pool.options.ssl = { rejectUnauthorized: false };
 }
 
-pool.on('error', (err) => console.error('❌ Error inesperado en el pool de PostgreSQL:', err.message));
+pool.on("error", (err) =>
+  console.error("❌ Error inesperado en el pool de PostgreSQL:", err.message),
+);
 
 export const testConnection = async () => {
   try {
     const client = await pool.connect();
-    const { rows } = await client.query('SELECT current_database() AS db');
-    console.log('✅ Conexión exitosa a PostgreSQL - Base de datos:', rows[0].db);
+    const { rows } = await client.query("SELECT current_database() AS db");
+    console.log(
+      "✅ Conexión exitosa a PostgreSQL - Base de datos:",
+      rows[0].db,
+    );
     client.release();
   } catch (error) {
-    console.error('❌ Error conectando a PostgreSQL:', error.message || error.code || error);
+    console.error(
+      "❌ Error conectando a PostgreSQL:",
+      error.message || error.code || error,
+    );
   }
 };
 
