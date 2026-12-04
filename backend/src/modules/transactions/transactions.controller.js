@@ -1,182 +1,222 @@
 
-import pool from '../../config/db.js';
+import {
+  validateCreateTransaction,
+  validateUpdateTransaction
+} from './transactions.schema.js';
 
-// Convertir los tipos al formato de Neon
-const convertirTipo = (type) => {
-  if (type === 'ingreso') return 'income';
-  if (type === 'gasto') return 'expense';
-  return type;
+import {
+  findUserCategory,
+  createTransactionRecord,
+  listTransactionsByUser,
+  findActiveTransactionById,
+  updateTransactionRecord,
+  softDeleteTransactionRecord
+} from './transactions.service.js';
+
+// Valida que el parámetro :id de la ruta sea un entero positivo
+const parsePositiveId = (rawId) => {
+  const id = Number(rawId);
+  return Number.isInteger(id) && id > 0 ? id : null;
 };
 
-// CREAR TRANSACCIÓN
+// Valida la categoría únicamente cuando se selecciona una
+const validateOptionalCategory = async (categoryId, type, userId) => {
+  if (categoryId === null || categoryId === undefined || categoryId === '') {
+    return { valid: true };
+  }
+
+  const category = await findUserCategory(categoryId, userId);
+
+  if (!category) {
+    return {
+      valid: false,
+      message: 'La categoría no existe o no pertenece al usuario autenticado'
+    };
+  }
+
+  if (category.type !== type) {
+    return {
+      valid: false,
+      message: 'El tipo de la transacción no coincide con el tipo de la categoría'
+    };
+  }
+
+  return { valid: true };
+};
+
+// POST /api/transactions
 export const createTransaction = async (req, res) => {
   try {
-    const { amount, type, description, date, categoryId } = req.body;
     const userId = req.user.id;
+    const validation = validateCreateTransaction(req.body);
 
-    const tipo = convertirTipo(type);
-
-    if (!amount || Number(amount) <= 0 || !Number.isFinite(Number(amount))) {
-      return res.status(400).json({ message: 'El monto debe ser positivo' });
+    if (!validation.isValid) {
+      return res.status(400).json({
+        message: 'Datos de transacción inválidos',
+        errors: validation.errors
+      });
     }
 
-    if (!['income', 'expense'].includes(tipo)) {
-      return res.status(400).json({ message: 'Tipo inválido: use ingreso o gasto' });
-    }
+    const { amount, type, description, date, categoryId } = validation.data;
 
-    if (!categoryId || !date) {
-      return res.status(400).json({ message: 'Categoría y fecha son obligatorias' });
-    }
-
-    const categoria = await pool.query(
-      'SELECT id FROM categories WHERE id = $1 AND user_id = $2',
-      [categoryId, userId]
+    // La categoría es opcional
+    const categoryValidation = await validateOptionalCategory(
+      categoryId,
+      type,
+      userId
     );
 
-    if (!categoria.rows.length) {
-      return res.status(400).json({ message: 'Categoría inexistente o no pertenece al usuario' });
+    if (!categoryValidation.valid) {
+      return res.status(400).json({
+        message: categoryValidation.message
+      });
     }
 
-    const result = await pool.query(
-      `INSERT INTO transactions
-       (user_id, category_id, type, amount, description, transaction_date)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING *`,
-      [userId, categoryId, tipo, amount, description || null, date]
-    );
+    const transaction = await createTransactionRecord({
+      userId,
+      categoryId: categoryId ?? null,
+      type,
+      amount,
+      description,
+      date
+    });
 
-    res.status(201).json({
-      message: 'Transacción registrada',
-      transaction: result.rows[0]
+    return res.status(201).json({
+      message: 'Transacción registrada correctamente',
+      transaction
     });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Error al registrar transacción' });
+    console.error('Error en createTransaction:', error);
+
+    return res.status(500).json({
+      message: 'Error interno al registrar la transacción'
+    });
   }
 };
 
-// LISTAR TRANSACCIONES
+// GET /api/transactions?page=1&limit=20
 export const getTransactions = async (req, res) => {
   try {
     const userId = req.user.id;
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
-    const offset = (page - 1) * limit;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
 
-    const result = await pool.query(
-      `SELECT t.*, c.name AS category_name
-       FROM transactions t
-       JOIN categories c ON c.id = t.category_id
-       WHERE t.user_id = $1 AND t.deleted_at IS NULL
-       ORDER BY t.transaction_date DESC, t.id DESC
-       LIMIT $2 OFFSET $3`,
-      [userId, limit, offset]
-    );
-
-    const count = await pool.query(
-      `SELECT COUNT(*) FROM transactions
-       WHERE user_id = $1 AND deleted_at IS NULL`,
-      [userId]
-    );
-
-    res.json({
-      transactions: result.rows,
-      pagination: {
-        page,
-        limit,
-        total: Number(count.rows[0].count),
-        totalPages: Math.ceil(Number(count.rows[0].count) / limit)
-      }
+    const data = await listTransactionsByUser({
+      userId,
+      page,
+      limit
     });
 
+    return res.json(data);
+
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Error al listar transacciones' });
+    console.error('Error en getTransactions:', error);
+
+    return res.status(500).json({
+      message: 'Error interno al listar las transacciones'
+    });
   }
 };
 
-// ACTUALIZAR TRANSACCIÓN
+// PUT /api/transactions/:id
 export const updateTransaction = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { id } = req.params;
-    const { amount, type, description, date, categoryId } = req.body;
+    const id = parsePositiveId(req.params.id);
 
-    const actual = await pool.query(
-      `SELECT * FROM transactions
-       WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`,
-      [id, userId]
+    if (!id) {
+      return res.status(400).json({
+        message: 'El ID de la transacción debe ser un entero positivo'
+      });
+    }
+
+    const existing = await findActiveTransactionById(id, userId);
+
+    if (!existing) {
+      return res.status(404).json({
+        message: 'Transacción no encontrada'
+      });
+    }
+
+    const validation = validateUpdateTransaction(req.body, existing);
+
+    if (!validation.isValid) {
+      return res.status(400).json({
+        message: 'Datos de actualización inválidos',
+        errors: validation.errors
+      });
+    }
+
+    const { amount, type, description, date, categoryId } = validation.data;
+
+    // También se permite actualizar sin categoría
+    const categoryValidation = await validateOptionalCategory(
+      categoryId,
+      type,
+      userId
     );
 
-    if (!actual.rows.length) {
-      return res.status(404).json({ message: 'Transacción no encontrada' });
+    if (!categoryValidation.valid) {
+      return res.status(400).json({
+        message: categoryValidation.message
+      });
     }
 
-    const actualData = actual.rows[0];
-    const nuevoMonto = amount ?? actualData.amount;
-    const nuevoTipo = convertirTipo(type ?? actualData.type);
-    const nuevaCategoria = categoryId ?? actualData.category_id;
-    const nuevaFecha = date ?? actualData.transaction_date;
-    const nuevaDescripcion = description ?? actualData.description;
+    const updated = await updateTransactionRecord({
+      id,
+      userId,
+      categoryId: categoryId ?? null,
+      type,
+      amount,
+      description,
+      date
+    });
 
-    if (!Number.isFinite(Number(nuevoMonto)) || Number(nuevoMonto) <= 0) {
-      return res.status(400).json({ message: 'El monto debe ser positivo' });
-    }
-
-    if (!['income', 'expense'].includes(nuevoTipo)) {
-      return res.status(400).json({ message: 'Tipo inválido' });
-    }
-
-    const categoria = await pool.query(
-      'SELECT id FROM categories WHERE id = $1 AND user_id = $2',
-      [nuevaCategoria, userId]
-    );
-
-    if (!categoria.rows.length) {
-      return res.status(400).json({ message: 'Categoría inexistente o no pertenece al usuario' });
-    }
-
-    const result = await pool.query(
-      `UPDATE transactions
-       SET amount = $1, type = $2, description = $3,
-           transaction_date = $4, category_id = $5
-       WHERE id = $6 AND user_id = $7
-       RETURNING *`,
-      [nuevoMonto, nuevoTipo, nuevaDescripcion, nuevaFecha,
-       nuevaCategoria, id, userId]
-    );
-
-    res.json({
-      message: 'Transacción actualizada',
-      transaction: result.rows[0]
+    return res.json({
+      message: 'Transacción actualizada correctamente',
+      transaction: updated
     });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Error al actualizar transacción' });
+    console.error('Error en updateTransaction:', error);
+
+    return res.status(500).json({
+      message: 'Error interno al actualizar la transacción'
+    });
   }
 };
 
-// ELIMINAR TRANSACCIÓN (BAJA LÓGICA)
+// DELETE /api/transactions/:id
 export const deleteTransaction = async (req, res) => {
   try {
-    const result = await pool.query(
-      `UPDATE transactions
-       SET deleted_at = NOW()
-       WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
-       RETURNING id`,
-      [req.params.id, req.user.id]
-    );
+    const userId = req.user.id;
+    const id = parsePositiveId(req.params.id);
 
-    if (!result.rows.length) {
-      return res.status(404).json({ message: 'Transacción no encontrada' });
+    if (!id) {
+      return res.status(400).json({
+        message: 'El ID de la transacción debe ser un entero positivo'
+      });
     }
 
-    res.json({ message: 'Transacción eliminada correctamente' });
+    const deleted = await softDeleteTransactionRecord(id, userId);
+
+    if (!deleted) {
+      return res.status(404).json({
+        message: 'Transacción no encontrada'
+      });
+    }
+
+    return res.json({
+      message: 'Transacción eliminada correctamente',
+      id: deleted.id
+    });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Error al eliminar transacción' });
+    console.error('Error en deleteTransaction:', error);
+
+    return res.status(500).json({
+      message: 'Error interno al eliminar la transacción'
+    });
   }
 };

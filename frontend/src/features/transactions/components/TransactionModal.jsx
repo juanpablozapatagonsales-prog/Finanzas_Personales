@@ -1,42 +1,39 @@
-
-import TransactionForm from './TransactionForm';
+import TransactionForm from "./TransactionForm";
 
 export default function TransactionModal({
   isOpen,
   transaction,
+  categories = [],
+  saving = false,
   onClose,
-  onSave,
-  loading
+  onSubmit,
 }) {
   if (!isOpen) return null;
 
+  const isEditing = Boolean(transaction?.id);
+
   return (
     <div className="modal is-active">
-      <div
-        className="modal-background"
-        onClick={onClose}
-      />
-
+      <div className="modal-background" onClick={onClose} />
       <div className="modal-card">
         <header className="modal-card-head">
           <p className="modal-card-title">
-            {transaction ? 'Editar movimiento' : 'Nuevo movimiento'}
+            {isEditing ? "Editar movimiento" : "Nuevo movimiento"}
           </p>
-
           <button
-            className="delete"
             type="button"
-            aria-label="Cerrar"
+            className="delete"
+            aria-label="close"
             onClick={onClose}
           />
         </header>
-
         <section className="modal-card-body">
           <TransactionForm
-            transaction={transaction}
-            onSave={onSave}
+            initialData={transaction}
+            categories={categories}
+            saving={saving}
+            onSubmit={onSubmit}
             onCancel={onClose}
-            loading={loading}
           />
         </section>
       </div>

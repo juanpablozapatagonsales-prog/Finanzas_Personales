@@ -5,10 +5,10 @@ import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./config/swagger.js";
 import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
-// Los demás integrantes registran aquí sus routers cuando estén listos:
 import authRoutes from "./modules/auth/auth.routes.js";
-// import categoriesRoutes from './modules/categories/categories.routes.js';
-// import transactionsRoutes from './modules/transactions/transactions.routes.js';
+import transactionsRoutes from "./modules/transactions/transactions.routes.js";
+// Pendiente hasta que el compañero suba categories.routes.js:
+// import categoriesRoutes from "./modules/categories/categories.routes.js";
 
 const app = express();
 
@@ -25,8 +25,8 @@ app.get("/api/health", (req, res) => {
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/auth", authRoutes);
-// app.use('/api/categories', categoriesRoutes);
-// app.use('/api/transactions', transactionsRoutes);
+// app.use("/api/categories", categoriesRoutes);
+app.use("/api/transactions", transactionsRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use(notFoundHandler);
