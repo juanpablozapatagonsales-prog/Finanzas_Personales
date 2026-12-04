@@ -1,18 +1,23 @@
+
 import express from 'express';
 import cors from 'cors';
+import authRoutes from './modules/auth/auth.routes.js';
+import transactionRoutes from './modules/transactions/transactions.routes.js';
 
 const app = express();
 
-// Middlewares globales
-app.use(cors()); // Permite peticiones desde el frontend en React
-app.use(express.json()); // Permite leer JSON en el body de las peticiones
+app.use(cors());
+app.use(express.json());
 
-// Ruta de prueba inicial
 app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
-    message: 'API de Finanzas Personales funcionando correctamente' 
+  res.json({
+    status: 'OK',
+    message: 'API de Finanzas Personales funcionando correctamente'
   });
 });
+
+// Rutas de autenticación
+app.use('/api/auth', authRoutes);
+app.use('/api/transactions', transactionRoutes);
 
 export default app;
