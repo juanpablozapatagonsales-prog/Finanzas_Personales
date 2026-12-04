@@ -12,9 +12,11 @@ export default function TransactionsPage() {
     pagination,
     loading,
     error,
+    formError,
     addTransaction,
     editTransaction,
     removeTransaction,
+    clearFormError,
     refreshTransactions,
   } = useTransactions();
 
@@ -23,16 +25,19 @@ export default function TransactionsPage() {
   const [saving, setSaving] = useState(false);
 
   const openNewTransaction = () => {
+    clearFormError();
     setSelectedTransaction(null);
     setModalOpen(true);
   };
 
   const openEditTransaction = (transaction) => {
+    clearFormError();
     setSelectedTransaction(transaction);
     setModalOpen(true);
   };
 
   const closeModal = () => {
+    clearFormError();
     setModalOpen(false);
     setSelectedTransaction(null);
   };
@@ -142,6 +147,7 @@ export default function TransactionsPage() {
             onClose={closeModal}
             onSave={handleSave}
             loading={saving}
+            error={formError}
           />
         </div>
       </main>

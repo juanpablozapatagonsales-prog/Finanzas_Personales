@@ -1,16 +1,40 @@
 
 const TIPOS_VALIDOS = ["ingreso", "gasto", "income", "expense"];
+const MAX_AMOUNT = 999999999999.99;
+
+function validateAmount(amount) {
+  if (
+    (typeof amount !== "number" && typeof amount !== "string") ||
+    String(amount).trim() === "" ||
+    !/^\d+(?:\.\d+)?$/.test(String(amount).trim())
+  ) {
+    return "El monto debe ser un número válido";
+  }
+
+  const amountText = String(amount).trim();
+  const numericAmount = Number(amountText);
+
+  if (!Number.isFinite(numericAmount)) {
+    return "El monto debe ser un número válido";
+  }
+  if (numericAmount <= 0) {
+    return "El monto debe ser mayor que cero";
+  }
+  if (numericAmount > MAX_AMOUNT) {
+    return "El monto no puede superar 999999999999.99";
+  }
+  if ((amountText.split(".")[1] || "").length > 2) {
+    return "El monto puede tener máximo 2 decimales";
+  }
+
+  return null;
+}
 
 export function validateCreateTransaction(data) {
   const errors = [];
 
-  if (
-    data.amount === undefined ||
-    !Number.isFinite(Number(data.amount)) ||
-    Number(data.amount) <= 0
-  ) {
-    errors.push("El monto debe ser un número mayor que cero");
-  }
+  const amountError = validateAmount(data.amount);
+  if (amountError) errors.push(amountError);
 
   if (!TIPOS_VALIDOS.includes(data.type)) {
     errors.push("El tipo debe ser ingreso o gasto");
@@ -48,11 +72,9 @@ export function validateUpdateTransaction(data) {
     errors.push("Debes proporcionar al menos un campo para actualizar");
   }
 
-  if (
-    data.amount !== undefined &&
-    (!Number.isFinite(Number(data.amount)) || Number(data.amount) <= 0)
-  ) {
-    errors.push("El monto debe ser mayor que cero");
+  if (data.amount !== undefined) {
+    const amountError = validateAmount(data.amount);
+    if (amountError) errors.push(amountError);
   }
 
   if (

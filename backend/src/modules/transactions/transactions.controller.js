@@ -156,7 +156,9 @@ export const updateTransaction = async (req, res, next) => {
            description = $3,
            transaction_date = $4,
            category_id = $5
-       WHERE id = $6 AND user_id = $7
+       WHERE id = $6
+         AND user_id = $7
+         AND deleted_at IS NULL
        RETURNING *`,
       [
         nuevoMonto,
@@ -168,6 +170,12 @@ export const updateTransaction = async (req, res, next) => {
         userId
       ]
     );
+
+    if (!result.rows.length) {
+      return res.status(404).json({
+        message: "Transacción no encontrada"
+      });
+    }
 
     return res.json({
       message: "Transacción actualizada correctamente",

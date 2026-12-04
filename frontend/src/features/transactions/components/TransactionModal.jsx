@@ -6,7 +6,8 @@ export default function TransactionModal({
   transaction,
   onClose,
   onSave,
-  loading
+  loading,
+  error
 }) {
   if (!isOpen) return null;
 
@@ -37,6 +38,7 @@ export default function TransactionModal({
             onSave={onSave}
             onCancel={onClose}
             loading={loading}
+            error={error}
           />
         </section>
       </div>

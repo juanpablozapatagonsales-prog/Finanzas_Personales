@@ -16,13 +16,41 @@ export async function registerUser({ name, email, password }) {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const { rows } = await pool.query(
-    `INSERT INTO users (name, email, password_hash)
-     VALUES ($1, $2, $3)
-     RETURNING ${USER_FIELDS}`,
-    [name.trim(), cleanEmail, passwordHash],
-  );
-  return rows[0];
+  const client = await pool.connect();
+  let transactionStarted = false;
+
+  try {
+    await client.query("BEGIN");
+    transactionStarted = true;
+
+    const { rows } = await client.query(
+      `INSERT INTO users (name, email, password_hash)
+       VALUES ($1, $2, $3)
+       RETURNING ${USER_FIELDS}`,
+      [name.trim(), cleanEmail, passwordHash],
+    );
+    const user = rows[0];
+
+    await client.query(
+      `INSERT INTO categories (user_id, name, type, monthly_limit, color)
+       VALUES
+         ($1, 'Salario', 'income', NULL, '#2a9d6f'),
+         ($1, 'Alimentación', 'expense', 600000, '#d1495b'),
+         ($1, 'Transporte', 'expense', 400000, '#e0a526')`,
+      [user.id],
+    );
+
+    await client.query("COMMIT");
+    transactionStarted = false;
+    return user;
+  } catch (error) {
+    if (transactionStarted) {
+      await client.query("ROLLBACK");
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function loginUser({ email, password }) {
