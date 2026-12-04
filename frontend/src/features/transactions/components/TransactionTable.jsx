@@ -15,7 +15,7 @@ export default function TransactionTable({
 
   if (!transactions.length) {
     return (
-      <div className="notification is-light">
+      <div className="notification fp-empty-state">
         Todavía no tienes movimientos registrados.
       </div>
     );

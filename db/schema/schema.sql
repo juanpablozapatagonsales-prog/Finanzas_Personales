@@ -32,7 +32,10 @@ CREATE TABLE IF NOT EXISTS transactions (
   amount            NUMERIC(14,2) NOT NULL CHECK (amount > 0),
   description       VARCHAR(255),
   transaction_date  DATE          NOT NULL,
+  deleted_at        TIMESTAMPTZ   NULL,
   created_at        TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
+ALTER TABLE transactions
+  ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ NULL;
 CREATE INDEX IF NOT EXISTS idx_tx_user_date ON transactions (user_id, transaction_date);
 CREATE INDEX IF NOT EXISTS idx_tx_user_cat  ON transactions (user_id, category_id);

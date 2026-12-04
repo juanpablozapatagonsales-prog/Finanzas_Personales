@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from "./middlewares/errorHandler.js";
 import dashboardRoutes from "./modules/dashboard/dashboard.routes.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import transactionsRoutes from "./modules/transactions/transactions.routes.js";
+import categoriesRoutes from "./modules/categories/categories.routes.js";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionsRoutes);
+app.use("/api/categories", categoriesRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use(notFoundHandler);

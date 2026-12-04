@@ -13,6 +13,7 @@ export function useTransactions() {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
 
   const refreshTransactions = useCallback(async (page = 1) => {
     setLoading(true);
@@ -37,29 +38,33 @@ export function useTransactions() {
 
   const addTransaction = async (transaction) => {
     setError("");
+    setFormError("");
 
     try {
       await createTransaction(transaction);
       await refreshTransactions(1);
       return true;
     } catch (err) {
-      setError(err.message);
+      setFormError(err.message);
       return false;
     }
   };
 
   const editTransaction = async (id, transaction) => {
     setError("");
+    setFormError("");
 
     try {
       await updateTransaction(id, transaction);
       await refreshTransactions();
       return true;
     } catch (err) {
-      setError(err.message);
+      setFormError(err.message);
       return false;
     }
   };
+
+  const clearFormError = () => setFormError("");
 
   const removeTransaction = async (id) => {
     setError("");
@@ -79,9 +84,11 @@ export function useTransactions() {
     pagination,
     loading,
     error,
+    formError,
     addTransaction,
     editTransaction,
     removeTransaction,
+    clearFormError,
     refreshTransactions,
   };
 }
