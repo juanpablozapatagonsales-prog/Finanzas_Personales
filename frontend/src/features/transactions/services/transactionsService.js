@@ -1,53 +1,112 @@
 
-const API_URL = 'http://localhost:4000/api/transactions';
+const API_URL = "http://localhost:4000/api";
 
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
+function getToken() {
+  return (
+    localStorage.getItem("token") ||
+    localStorage.getItem("accessToken") ||
+    localStorage.getItem("authToken") ||
+    ""
+  );
+}
+
+function getHeaders() {
+  const token = getToken();
 
   return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
-};
+}
 
-const request = async (url, options = {}) => {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      ...getHeaders(),
-      ...options.headers
-    }
-  });
+async function parseResponse(res) {
+  const data = await res.json().catch(() => ({}));
 
-  const data = await response.json();
+  if (!res.ok) {
+    const details = data.errors?.join(", ");
 
-  if (!response.ok) {
-    throw new Error(data.message || 'Error en la solicitud');
+    throw new Error(
+      details
+        ? `${data.message}: ${details}`
+        : data.message || `Error HTTP ${res.status}`
+    );
   }
 
   return data;
-};
+}
 
-// LISTAR
-export const getTransactions = () =>
-  request(API_URL);
+export async function getCategoriesRequest() {
+  const res = await fetch(`${API_URL}/categories`, {
+    headers: getHeaders(),
+  });
 
-// CREAR
+  const data = await parseResponse(res);
+
+  return Array.isArray(data)
+    ? data
+    : data.categories || data.data || [];
+}
+
+export async function getTransactionsRequest({
+  page = 1,
+  limit = 50,
+} = {}) {
+  const res = await fetch(
+    `${API_URL}/transactions?page=${page}&limit=${limit}`,
+    { headers: getHeaders() }
+  );
+
+  const data = await parseResponse(res);
+
+  return Array.isArray(data)
+    ? data
+    : data.transactions || data.data || data.items || [];
+}
+
+export async function createTransactionRequest(payload) {
+  const res = await fetch(`${API_URL}/transactions`, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  const data = await parseResponse(res);
+
+  return data.transaction || data.data || data;
+}
+
+export async function updateTransactionRequest(id, payload) {
+  const res = await fetch(`${API_URL}/transactions/${id}`, {
+    method: "PUT",
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+  });
+
+  const data = await parseResponse(res);
+
+  return data.transaction || data.data || data;
+}
+
+export async function deleteTransactionRequest(id) {
+  const res = await fetch(`${API_URL}/transactions/${id}`, {
+    method: "DELETE",
+    headers: getHeaders(),
+  });
+
+  return parseResponse(res);
+}
+import { apiClient } from "../../../shared/services/apiClient.js";
+
+const BASE_URL = "/api/transactions";
+
+export const getTransactions = (page = 1, limit = 20) =>
+  apiClient.get(BASE_URL, { page, limit });
+
 export const createTransaction = (transaction) =>
-  request(API_URL, {
-    method: 'POST',
-    body: JSON.stringify(transaction)
-  });
+  apiClient.post(BASE_URL, transaction);
 
-// ACTUALIZAR
 export const updateTransaction = (id, transaction) =>
-  request(`${API_URL}/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(transaction)
-  });
+  apiClient.put(`${BASE_URL}/${id}`, transaction);
 
-// ELIMINAR
 export const deleteTransaction = (id) =>
-  request(`${API_URL}/${id}`, {
-    method: 'DELETE'
-  });
+  apiClient.delete(`${BASE_URL}/${id}`);
