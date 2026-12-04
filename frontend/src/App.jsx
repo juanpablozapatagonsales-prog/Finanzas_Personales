@@ -5,11 +5,17 @@ import { useAuth } from "./features/auth/hooks/useAuth.js";
 
 import LandingPage from "./features/landing/pages/LandingPage.jsx";
 import DashboardPage from "./features/dashboard/pages/DashboardPage.jsx";
+import TransactionsPage from "./features/transactions/pages/TransactionsPage.jsx";
 import LoginPage from "./features/auth/pages/LoginPage.jsx";
 import RegisterPage from "./features/auth/pages/RegisterPage.jsx";
 import ProfilePage from "./features/auth/pages/ProfilePage.jsx";
 import TransactionsPage from "./features/transactions/pages/TransactionsPage.jsx";
 
+// Enrutado mínimo por hash (#/, #/dashboard, #/transacciones o #/transactions, #/login, #/registro, #/perfil).
+const getRoute = () => window.location.hash.replace(/^#/, "") || "/";
+
+const PROTECTED = ["/dashboard", "/transactions", "/perfil"];
+const GUEST_ONLY = ["/login", "/registro"];
 const getRoute = () => window.location.hash.replace(/^#/, "") || "/";
 
 const PROTECTED = [
@@ -91,5 +97,10 @@ export default function App() {
     return <RegisterPage />;
   }
 
+  if (route.startsWith("/dashboard")) return <DashboardPage />;
+  if (route.startsWith("/transactions")) return <TransactionsPage />;
+  if (route.startsWith("/perfil")) return <ProfilePage />;
+  if (route.startsWith("/login")) return <LoginPage />;
+  if (route.startsWith("/registro")) return <RegisterPage />;
   return <LandingPage />;
 }
