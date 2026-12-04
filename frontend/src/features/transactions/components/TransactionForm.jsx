@@ -1,143 +1,262 @@
+import { useEffect, useState } from "react";
 
-import { useEffect, useState } from 'react';
+const todayISO = () => new Date().toISOString().slice(0, 10);
 
-const initialForm = {
-  amount: '',
-  type: 'gasto',
-  description: '',
-  date: new Date().toISOString().slice(0, 10),
-  categoryId: ''
+const INITIAL_FORM = {
+  type: "gasto",
+  amount: "",
+  categoryId: "",
+  date: todayISO(),
+  description: "",
+};
+
+const normalizeCategoryType = (type) => {
+  const value = String(type || "").toLowerCase();
+
+  if (value === "income" || value === "ingreso") return "ingreso";
+  if (value === "expense" || value === "gasto") return "gasto";
+
+  return null;
 };
 
 export default function TransactionForm({
-  transaction,
-  onSave,
+  initialData = null,
+  categories = [],
+  saving = false,
+  onSubmit,
   onCancel,
-  loading
 }) {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [formError, setFormError] = useState("");
+
+  const filteredCategories = categories.filter((cat) => {
+    const categoryType = normalizeCategoryType(cat.type);
+
+    return !categoryType || categoryType === form.type;
+  });
 
   useEffect(() => {
-    if (transaction) {
-      setForm({
-        amount: transaction.amount,
-        type: transaction.type === 'income' ? 'ingreso' : 'gasto',
-        description: transaction.description || '',
-        date: String(transaction.transaction_date).slice(0, 10),
-        categoryId: transaction.category_id
-      });
-    } else {
-      setForm(initialForm);
-    }
-  }, [transaction]);
+    const rawType = initialData
+      ? String(initialData.type || "gasto").toLowerCase()
+      : "gasto";
+
+    const normalizedType =
+      rawType === "income" || rawType === "ingreso" ? "ingreso" : "gasto";
+
+    const initialCategoryId =
+      initialData?.categoryId ?? initialData?.category_id ?? "";
+
+    const rawDate =
+      initialData?.date ||
+      initialData?.transaction_date ||
+      initialData?.created_at ||
+      todayISO();
+
+    setForm({
+      type: normalizedType,
+      amount: initialData?.amount ?? "",
+      categoryId: initialCategoryId,
+      date: String(rawDate).slice(0, 10),
+      description: initialData?.description || "",
+    });
+
+    setFormError("");
+  }, [initialData]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setForm({
-      ...form,
-      [name]: value
-    });
+    if (name === "type") {
+      setForm((prev) => ({
+        ...prev,
+        type: value,
+        categoryId: "",
+      }));
+
+      setFormError("");
+      return;
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setFormError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFormError("");
 
-    const success = await onSave({
-      ...form,
-      amount: Number(form.amount),
-      categoryId: Number(form.categoryId)
-    });
+    const numericAmount = Number(form.amount);
 
-    if (success && !transaction) {
-      setForm(initialForm);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setFormError("Escribe un monto mayor que 0.");
+      return;
+    }
+
+    if (!form.date) {
+      setFormError("Selecciona una fecha.");
+      return;
+    }
+
+    const numericCategoryId = form.categoryId ? Number(form.categoryId) : null;
+
+    if (
+      numericCategoryId !== null &&
+      (!Number.isInteger(numericCategoryId) || numericCategoryId <= 0)
+    ) {
+      setFormError("Selecciona una categoría válida.");
+      return;
+    }
+
+    const payload = {
+      type: form.type,
+      amount: numericAmount,
+      date: form.date,
+      description: form.description.trim(),
+      categoryId: numericCategoryId,
+    };
+
+    const ok = await onSubmit(payload);
+
+    if (!ok) {
+      setFormError(
+        "No se pudo guardar el movimiento. Revisa los datos e intenta de nuevo.",
+      );
     }
   };
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="field">
-        <label className="label">Monto</label>
-        <input
-          className="input"
-          type="number"
-          name="amount"
-          min="0.01"
-          step="0.01"
-          value={form.amount}
-          onChange={handleChange}
-          required
-        />
-      </div>
+      {formError && (
+        <div className="notification is-danger is-light py-2 px-3 mb-4">
+          {formError}
+        </div>
+      )}
 
       <div className="field">
-        <label className="label">Tipo</label>
-        <div className="select is-fullwidth">
-          <select
-            name="type"
-            value={form.type}
-            onChange={handleChange}
-          >
-            <option value="ingreso">Ingreso</option>
-            <option value="gasto">Gasto</option>
-          </select>
+        <label className="label">Tipo de movimiento</label>
+
+        <div className="control">
+          <div className="select is-fullwidth">
+            <select
+              name="type"
+              value={form.type}
+              onChange={handleChange}
+              disabled={saving}
+            >
+              <option value="gasto">Gasto</option>
+              <option value="ingreso">Ingreso / Ahorro</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="columns">
+        <div className="column">
+          <div className="field">
+            <label className="label">Monto</label>
+
+            <div className="control">
+              <input
+                className="input"
+                type="number"
+                step="any"
+                min="1"
+                name="amount"
+                placeholder="Ej. 20000"
+                value={form.amount}
+                onChange={handleChange}
+                disabled={saving}
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="column">
+          <div className="field">
+            <label className="label">Fecha</label>
+
+            <div className="control">
+              <input
+                className="input"
+                type="date"
+                name="date"
+                value={form.date}
+                onChange={handleChange}
+                disabled={saving}
+                required
+              />
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="field">
-        <label className="label">Categoría (ID)</label>
-        <input
-          className="input"
-          type="number"
-          name="categoryId"
-          min="1"
-          value={form.categoryId}
-          onChange={handleChange}
-          required
-        />
-        <p className="help">
-          Introduce el ID de una categoría de tu usuario.
-        </p>
+        <label className="label">Categoría (opcional)</label>
+
+        <div className="control">
+          <div className="select is-fullwidth">
+            <select
+              name="categoryId"
+              value={form.categoryId}
+              onChange={handleChange}
+              disabled={saving}
+            >
+              <option value="">Sin categoría</option>
+
+              {filteredCategories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name || cat.title || `Categoría ${cat.id}`}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {filteredCategories.length === 0 && (
+          <p className="help">
+            Todavía no hay categorías disponibles. Puedes guardar el movimiento
+            sin una categoría.
+          </p>
+        )}
       </div>
 
       <div className="field">
-        <label className="label">Fecha</label>
-        <input
-          className="input"
-          type="date"
-          name="date"
-          value={form.date}
-          onChange={handleChange}
-          required
-        />
+        <label className="label">¿En qué se gastó o de dónde salió?</label>
+
+        <div className="control">
+          <input
+            className="input"
+            type="text"
+            name="description"
+            placeholder="Ej. Almuerzo, transporte, ahorro..."
+            value={form.description}
+            onChange={handleChange}
+            disabled={saving}
+          />
+        </div>
       </div>
 
-      <div className="field">
-        <label className="label">Descripción</label>
-        <textarea
-          className="textarea"
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-          placeholder="Descripción del movimiento"
-        />
-      </div>
-
-      <div className="buttons">
+      <div className="buttons is-right mt-5">
         <button
-          className={`button is-primary ${loading ? 'is-loading' : ''}`}
-          type="submit"
-          disabled={loading}
+          type="button"
+          className="button is-light"
+          onClick={onCancel}
+          disabled={saving}
         >
-          {transaction ? 'Guardar cambios' : 'Registrar movimiento'}
+          Cancelar
         </button>
 
         <button
-          className="button"
-          type="button"
-          onClick={onCancel}
+          type="submit"
+          className={`button is-primary ${saving ? "is-loading" : ""}`}
+          disabled={saving}
         >
-          Cancelar
+          {initialData ? "Guardar cambios" : "Guardar movimiento"}
         </button>
       </div>
     </form>
