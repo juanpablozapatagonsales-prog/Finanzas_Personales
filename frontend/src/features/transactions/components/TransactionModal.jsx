@@ -1,3 +1,4 @@
+
 import TransactionForm from "./TransactionForm";
 
 export default function TransactionModal({
@@ -9,8 +10,10 @@ export default function TransactionModal({
   onSubmit,
   onSave,
   loading,
-  error
+  error,
 }) {
+  const handleSubmit = onSubmit ?? onSave;
+
   if (!isOpen) return null;
 
   const isEditing = Boolean(transaction?.id);
@@ -18,11 +21,13 @@ export default function TransactionModal({
   return (
     <div className="modal is-active">
       <div className="modal-background" onClick={onClose} />
+
       <div className="modal-card">
         <header className="modal-card-head">
           <p className="modal-card-title">
             {isEditing ? "Editar movimiento" : "Nuevo movimiento"}
           </p>
+
           <button
             type="button"
             className="delete"
@@ -30,12 +35,13 @@ export default function TransactionModal({
             onClick={onClose}
           />
         </header>
+
         <section className="modal-card-body">
           <TransactionForm
             initialData={transaction}
             categories={categories}
             saving={saving}
-            onSubmit={onSubmit}
+            onSubmit={handleSubmit}
             onCancel={onClose}
             loading={loading}
             error={error}

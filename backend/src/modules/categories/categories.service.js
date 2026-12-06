@@ -1,8 +1,59 @@
-import pool from "../../config/db.js";
 
+import pool from "../../config/db.js";
+import ApiError from "../../utils/ApiError.js";
+
+function normalizeType(type) {
+  const value = String(type || "").trim().toLowerCase();
+
+  if (value === "ingreso") return "income";
+  if (value === "gasto") return "expense";
+
+  return value;
+}
+
+function normalizeMonthlyLimit(type, value) {
+  if (type === "income") return null;
+
+  if (value === undefined || value === null || value === "") {
+    return null;
+  }
+
+  return Number(value);
+}
+
+function normalizeColor(color) {
+  if (color === undefined || color === null || color === "") {
+    return null;
+  }
+
+  return String(color).trim() || null;
+}
+
+// Convierte errores de PostgreSQL en respuestas controladas de la API.
+function handleDatabaseError(error) {
+  // Categoría duplicada.
+  if (error.code === "23505") {
+    throw new ApiError(
+      409,
+      "Ya existe una categoría con ese nombre y tipo.",
+    );
+  }
+
+  // Violación de llave foránea o restricción RESTRICT.
+  if (["23503", "23001"].includes(error.code)) {
+    throw new ApiError(
+      409,
+      "No se puede eliminar la categoría porque tiene movimientos asociados.",
+    );
+  }
+
+  throw error;
+}
+
+// Listar las categorías del usuario autenticado.
 export async function getCategoriesByUser(userId) {
   const { rows } = await pool.query(
-    `SELECT id, name, type, color
+    `SELECT id, name, type, monthly_limit, color, created_at
      FROM categories
      WHERE user_id = $1
      ORDER BY type, name`,
@@ -10,4 +61,153 @@ export async function getCategoriesByUser(userId) {
   );
 
   return rows;
+}
+
+// Crear una categoría.
+export async function createCategory({
+  userId,
+  name,
+  type,
+  monthlyLimit,
+  color,
+}) {
+  const normalizedType = normalizeType(type);
+  const normalizedLimit = normalizeMonthlyLimit(
+    normalizedType,
+    monthlyLimit,
+  );
+
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO categories
+        (user_id, name, type, monthly_limit, color)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, name, type, monthly_limit, color, created_at`,
+      [
+        userId,
+        name.trim(),
+        normalizedType,
+        normalizedLimit,
+        normalizeColor(color),
+      ],
+    );
+
+    return rows[0];
+  } catch (error) {
+    handleDatabaseError(error);
+  }
+}
+
+// Actualizar una categoría perteneciente al usuario.
+export async function updateCategory({
+  categoryId,
+  userId,
+  data,
+}) {
+  const currentResult = await pool.query(
+    `SELECT id, name, type, monthly_limit, color
+     FROM categories
+     WHERE id = $1 AND user_id = $2`,
+    [categoryId, userId],
+  );
+
+  if (!currentResult.rows.length) {
+    return null;
+  }
+
+  const current = currentResult.rows[0];
+
+  const nextType = normalizeType(data.type ?? current.type);
+
+  // No permitir cambiar el tipo si existen movimientos asociados.
+  if (nextType !== current.type) {
+    const linkedTransactions = await pool.query(
+      `SELECT EXISTS (
+         SELECT 1
+         FROM transactions
+         WHERE category_id = $1
+           AND user_id = $2
+       ) AS has_transactions`,
+      [categoryId, userId],
+    );
+
+    if (linkedTransactions.rows[0].has_transactions) {
+      throw new ApiError(
+        409,
+        "No puedes cambiar el tipo de una categoría que ya tiene movimientos asociados.",
+      );
+    }
+  }
+
+  // Los presupuestos mensuales solo aplican a categorías de gasto.
+  if (
+    nextType === "income" &&
+    data.monthlyLimit !== undefined &&
+    data.monthlyLimit !== null &&
+    data.monthlyLimit !== ""
+  ) {
+    throw new ApiError(
+      400,
+      "Los presupuestos mensuales solo aplican a categorías de gasto.",
+    );
+  }
+
+  const nextName =
+    data.name !== undefined ? data.name.trim() : current.name;
+
+  const nextLimit =
+    nextType === "income"
+      ? null
+      : normalizeMonthlyLimit(
+          nextType,
+          data.monthlyLimit !== undefined
+            ? data.monthlyLimit
+            : current.monthly_limit,
+        );
+
+  const nextColor =
+    data.color !== undefined
+      ? normalizeColor(data.color)
+      : current.color;
+
+  try {
+    const { rows } = await pool.query(
+      `UPDATE categories
+       SET name = $1,
+           type = $2,
+           monthly_limit = $3,
+           color = $4
+       WHERE id = $5
+         AND user_id = $6
+       RETURNING id, name, type, monthly_limit, color, created_at`,
+      [
+        nextName,
+        nextType,
+        nextLimit,
+        nextColor,
+        categoryId,
+        userId,
+      ],
+    );
+
+    return rows[0] || null;
+  } catch (error) {
+    handleDatabaseError(error);
+  }
+}
+
+// Eliminar una categoría si no tiene movimientos asociados.
+export async function deleteCategory(categoryId, userId) {
+  try {
+    const { rows } = await pool.query(
+      `DELETE FROM categories
+       WHERE id = $1 AND user_id = $2
+       RETURNING id`,
+      [categoryId, userId],
+    );
+
+    return rows[0] || null;
+  } catch (error) {
+    handleDatabaseError(error);
+  }
 }
