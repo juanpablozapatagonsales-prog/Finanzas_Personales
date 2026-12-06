@@ -1,5 +1,7 @@
+
 const formatMoney = (value) => {
   const num = Number(value) || 0;
+
   return new Intl.NumberFormat("es-CO", {
     style: "currency",
     currency: "COP",
@@ -9,16 +11,26 @@ const formatMoney = (value) => {
 
 const formatDate = (item) => {
   const raw = item.date || item.transaction_date || item.created_at;
+
   if (!raw) return "-";
+
   return String(raw).slice(0, 10);
 };
 
 const getTypeLabel = (type) => {
   const normalized = String(type || "").toLowerCase();
+
   if (normalized === "income" || normalized === "ingreso") {
-    return { text: "Ingreso / Ahorro", tagClass: "is-success is-light" };
+    return {
+      text: "Ingreso / Ahorro",
+      tagClass: "is-success is-light",
+    };
   }
-  return { text: "Gasto", tagClass: "is-danger is-light" };
+
+  return {
+    text: "Gasto",
+    tagClass: "is-danger is-light",
+  };
 };
 
 export default function TransactionTable({
@@ -26,22 +38,44 @@ export default function TransactionTable({
   categories = [],
   onEdit,
   onDelete,
+  hasActiveFilters = false,
 }) {
   const getCategoryName = (item) => {
     if (item.category_name) return item.category_name;
+
     if (item.category?.name) return item.category.name;
+
     const catId = item.categoryId ?? item.category_id;
-    const found = categories.find((c) => String(c.id) === String(catId));
+
+    const found = categories.find(
+      (category) => String(category.id) === String(catId),
+    );
+
     return found ? found.name || found.title : "-";
   };
 
+  // Mensaje cuando no existen resultados
   if (!transactions.length) {
     return (
       <div className="box has-text-centered py-6">
-        <p className="title is-5 mb-2">Aún no tienes movimientos registrados</p>
+        <span className="icon is-large has-text-grey">
+          <i
+            className={`fas ${
+              hasActiveFilters ? "fa-search" : "fa-wallet"
+            } fa-2x`}
+          />
+        </span>
+
+        <p className="title is-5 mt-3 mb-2">
+          {hasActiveFilters
+            ? "No se encontraron movimientos"
+            : "Aún no tienes movimientos registrados"}
+        </p>
+
         <p className="subtitle is-6 has-text-grey">
-          Haz clic en <strong>+ Nuevo movimiento</strong> para registrar tu
-          primer gasto o ingreso/ahorro.
+          {hasActiveFilters
+            ? "Prueba modificando los filtros o utiliza Limpiar filtros para ver todos tus movimientos."
+            : "Haz clic en Nuevo movimiento para registrar tu primer gasto o ingreso."}
         </p>
       </div>
     );
@@ -61,9 +95,11 @@ export default function TransactionTable({
               <th className="has-text-right">Acciones</th>
             </tr>
           </thead>
+
           <tbody>
             {transactions.map((tx) => {
               const badge = getTypeLabel(tx.type);
+
               return (
                 <tr key={tx.id}>
                   <td>
@@ -71,12 +107,17 @@ export default function TransactionTable({
                       {badge.text}
                     </span>
                   </td>
+
                   <td>{tx.description || "Sin descripción"}</td>
+
                   <td>{getCategoryName(tx)}</td>
+
                   <td>{formatDate(tx)}</td>
+
                   <td className="has-text-right has-text-weight-semibold">
                     {formatMoney(tx.amount)}
                   </td>
+
                   <td className="has-text-right">
                     <div className="buttons is-right are-small">
                       <button
@@ -86,6 +127,7 @@ export default function TransactionTable({
                       >
                         Editar
                       </button>
+
                       <button
                         type="button"
                         className="button is-danger is-light"

@@ -1,4 +1,6 @@
+
 import { useState } from 'react';
+
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -11,16 +13,24 @@ import {
   TriangleAlert,
   WifiOff,
 } from 'lucide-react';
+
 import { useDashboard } from '../hooks/useDashboard.js';
 import { useTransactions } from '../../transactions/hooks/useTransactions.js';
+
 import TransactionModal from '../../transactions/components/TransactionModal.jsx';
 import TransactionTable from '../../transactions/components/TransactionTable.jsx';
+
 import SiteHeader from '../../../shared/components/SiteHeader.jsx';
 import KpiCard from '../components/KpiCard.jsx';
 import BalanceOverview from '../components/BalanceOverview.jsx';
 import CategoryBreakdown from '../components/CategoryBreakdown.jsx';
 import DonutChart from '../components/DonutChart.jsx';
-import { formatMoney, formatPercent, monthLabel } from '../../../shared/utils/format.js';
+
+import {
+  formatMoney,
+  formatPercent,
+  monthLabel,
+} from '../../../shared/utils/format.js';
 
 export default function DashboardPage() {
   const {
@@ -51,8 +61,12 @@ export default function DashboardPage() {
   const [editingTx, setEditingTx] = useState(null);
 
   const currency = data?.currency;
-  const over = data?.categories.expense.filter((c) => c.overBudget) ?? [];
-  const noBase = data?.kpis.baseBudgetUsedPercentage === null;
+
+  const over =
+    data?.categories.expense.filter((category) => category.overBudget) ?? [];
+
+  const noBase =
+    data?.kpis.baseBudgetUsedPercentage === null;
 
   const openCreate = () => {
     setEditingTx(null);
@@ -66,6 +80,7 @@ export default function DashboardPage() {
 
   const closeModal = () => {
     if (txSaving) return;
+
     setIsModalOpen(false);
     setEditingTx(null);
   };
@@ -78,30 +93,56 @@ export default function DashboardPage() {
     if (ok) {
       setIsModalOpen(false);
       setEditingTx(null);
-      await Promise.all([reload(), reloadTransactions()]);
+
+      await Promise.all([
+        reload(),
+        reloadTransactions(),
+      ]);
     }
+
     return ok;
   };
 
   const handleDeleteTx = async (id) => {
     const ok = await removeTransaction(id);
+
     if (ok) {
-      await Promise.all([reload(), reloadTransactions()]);
+      await Promise.all([
+        reload(),
+        reloadTransactions(),
+      ]);
     }
   };
+
+  // Textos con singular y plural correcto.
+  const transactionLabel = (count) =>
+    `${count} ${count === 1 ? 'movimiento' : 'movimientos'}`;
+
+  const overBudgetLabel = (count) =>
+    `${count} ${count === 1 ? 'categoría' : 'categorías'} por encima del límite`;
 
   return (
     <>
       <SiteHeader variant="app" />
-      <main className="section" style={{ minHeight: '80vh' }}>
+
+      <main
+        className="section"
+        style={{ minHeight: '80vh' }}
+      >
         <div className="container">
           <div className="level is-mobile mb-5">
             <div className="level-left">
               <div>
-                <h1 className="title is-3 mb-1">Dashboard</h1>
-                <p className="subtitle is-6">Resumen de tus finanzas</p>
+                <h1 className="title is-3 mb-1">
+                  Dashboard
+                </h1>
+
+                <p className="subtitle is-6">
+                  Resumen de tus finanzas
+                </p>
               </div>
             </div>
+
             <div className="level-right">
               <div className="buttons">
                 <button
@@ -112,6 +153,7 @@ export default function DashboardPage() {
                   <Plus size={16} className="mr-1" />
                   Nueva transacción
                 </button>
+
                 <div className="buttons has-addons mb-0">
                   <button
                     type="button"
@@ -121,12 +163,17 @@ export default function DashboardPage() {
                   >
                     <ChevronLeft size={18} />
                   </button>
+
                   <span
                     className="button is-static"
-                    style={{ minWidth: '9.5rem', justifyContent: 'center' }}
+                    style={{
+                      minWidth: '9.5rem',
+                      justifyContent: 'center',
+                    }}
                   >
                     {monthLabel(month)}
                   </span>
+
                   <button
                     type="button"
                     className="button"
@@ -142,12 +189,21 @@ export default function DashboardPage() {
           </div>
 
           {loading && !data && (
-            <div className="columns is-multiline" aria-label="Cargando">
+            <div
+              className="columns is-multiline"
+              aria-label="Cargando"
+            >
               {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="column is-6-tablet is-3-desktop">
+                <div
+                  key={n}
+                  className="column is-6-tablet is-3-desktop"
+                >
                   <div
                     className="skeleton-block"
-                    style={{ height: 120, borderRadius: 16 }}
+                    style={{
+                      height: 120,
+                      borderRadius: 16,
+                    }}
                   />
                 </div>
               ))}
@@ -155,15 +211,26 @@ export default function DashboardPage() {
           )}
 
           {error && (
-            <div className="notification is-danger is-light fp-enter" role="alert">
+            <div
+              className="notification is-danger is-light fp-enter"
+              role="alert"
+            >
               {error.status === 0 ? (
-                <WifiOff size={16} style={{ verticalAlign: '-3px' }} />
+                <WifiOff
+                  size={16}
+                  style={{ verticalAlign: '-3px' }}
+                />
               ) : (
-                <TriangleAlert size={16} style={{ verticalAlign: '-3px' }} />
+                <TriangleAlert
+                  size={16}
+                  style={{ verticalAlign: '-3px' }}
+                />
               )}{' '}
+
               {isUnauthorized
                 ? 'Tu sesión no es válida. Inicia sesión para ver tu dashboard.'
                 : error.message}
+
               {!isUnauthorized && (
                 <button
                   type="button"
@@ -179,10 +246,20 @@ export default function DashboardPage() {
           {data && !error && (
             <div className="fp-enter">
               {over.length > 0 && (
-                <div className="notification is-warning is-light" role="alert">
-                  <TriangleAlert size={16} style={{ verticalAlign: '-3px' }} />{' '}
+                <div
+                  className="notification is-warning is-light"
+                  role="alert"
+                >
+                  <TriangleAlert
+                    size={16}
+                    style={{ verticalAlign: '-3px' }}
+                  />{' '}
+
                   Superaste el presupuesto en:{' '}
-                  <strong>{over.map((c) => c.name).join(', ')}</strong>.
+
+                  <strong>
+                    {over.map((category) => category.name).join(', ')}
+                  </strong>.
                 </div>
               )}
 
@@ -192,15 +269,22 @@ export default function DashboardPage() {
                     icon={ArrowUpCircle}
                     tone="is-income"
                     label="Ingresos"
-                    value={formatMoney(data.balance.income, currency)}
+                    value={formatMoney(
+                      data.balance.income,
+                      currency,
+                    )}
                   />
                 </div>
+
                 <div className="column is-6-tablet is-3-desktop">
                   <KpiCard
                     icon={ArrowDownCircle}
                     tone="is-expense"
                     label="Gastos"
-                    value={formatMoney(data.balance.expense, currency)}
+                    value={formatMoney(
+                      data.balance.expense,
+                      currency,
+                    )}
                     hint={
                       data.kpis.topExpenseCategory
                         ? `Mayor gasto: ${data.kpis.topExpenseCategory}`
@@ -208,28 +292,41 @@ export default function DashboardPage() {
                     }
                   />
                 </div>
+
                 <div className="column is-6-tablet is-3-desktop">
                   <KpiCard
                     icon={PiggyBank}
                     label="Tasa de ahorro"
                     value={formatPercent(data.kpis.savingsRate)}
-                    hint={`Gasto diario promedio: ${formatMoney(data.kpis.averageDailyExpense, currency)}`}
+                    hint={`Gasto diario promedio: ${formatMoney(
+                      data.kpis.averageDailyExpense,
+                      currency,
+                    )}`}
                   />
                 </div>
+
                 <div className="column is-6-tablet is-3-desktop">
                   <KpiCard
                     icon={noBase ? Receipt : Percent}
                     tone="is-orange"
-                    label={noBase ? 'Movimientos' : 'Presupuesto base usado'}
+                    label={
+                      noBase
+                        ? 'Movimientos'
+                        : 'Presupuesto base usado'
+                    }
                     value={
                       noBase
                         ? data.kpis.transactionCount
-                        : formatPercent(data.kpis.baseBudgetUsedPercentage)
+                        : formatPercent(
+                            data.kpis.baseBudgetUsedPercentage,
+                          )
                     }
                     hint={
-                      over.length
-                        ? `${over.length} categoría(s) por encima del límite`
-                        : `${data.kpis.transactionCount} movimientos`
+                      over.length > 0
+                        ? overBudgetLabel(over.length)
+                        : transactionLabel(
+                            data.kpis.transactionCount,
+                          )
                     }
                   />
                 </div>
@@ -237,8 +334,12 @@ export default function DashboardPage() {
 
               <div className="columns">
                 <div className="column is-5">
-                  <BalanceOverview balance={data.balance} currency={currency} />
+                  <BalanceOverview
+                    balance={data.balance}
+                    currency={currency}
+                  />
                 </div>
+
                 <div className="column is-7">
                   <DonutChart
                     items={data.categories.expense}
@@ -256,6 +357,7 @@ export default function DashboardPage() {
                     currency={currency}
                   />
                 </div>
+
                 <div className="column is-5">
                   <CategoryBreakdown
                     title="Ingresos por categoría"
@@ -270,8 +372,11 @@ export default function DashboardPage() {
           <div className="mt-6">
             <div className="level is-mobile mb-3">
               <div className="level-left">
-                <h2 className="title is-5 mb-0">Movimientos</h2>
+                <h2 className="title is-5 mb-0">
+                  Movimientos
+                </h2>
               </div>
+
               <div className="level-right">
                 <button
                   type="button"
@@ -284,11 +389,15 @@ export default function DashboardPage() {
             </div>
 
             {txError && (
-              <div className="notification is-danger is-light mb-3">{txError}</div>
+              <div className="notification is-danger is-light mb-3">
+                {txError}
+              </div>
             )}
 
             {txLoading ? (
-              <div className="box has-text-centered">Cargando movimientos...</div>
+              <div className="box has-text-centered">
+                Cargando movimientos...
+              </div>
             ) : (
               <TransactionTable
                 transactions={transactions}
