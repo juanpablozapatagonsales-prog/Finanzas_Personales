@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import SiteHeader from "../../../shared/components/SiteHeader.jsx";
+import { useConfirm } from "../../../shared/hooks/useConfirm.js";
 import { useTransactions } from "../hooks/useTransactions";
 import TransactionTable from "../components/TransactionTable";
 import TransactionModal from "../components/TransactionModal";
@@ -23,6 +24,8 @@ const formatMoney = (value) =>
   }).format(Number(value) || 0);
 
 export default function TransactionsPage() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
+
   const {
     transactions,
     categories,
@@ -116,7 +119,14 @@ export default function TransactionsPage() {
 
   // Eliminar movimiento.
   const handleDelete = async (id) => {
-    await removeTransaction(id);
+    await confirm({
+      title: "Eliminar movimiento",
+      message:
+        "¿Seguro que deseas eliminar este movimiento? Esta operación no se puede deshacer.",
+      onConfirm: async () => {
+        await removeTransaction(id);
+      },
+    });
   };
 
   // Detectar si existen filtros aplicados.
@@ -441,6 +451,7 @@ export default function TransactionsPage() {
             onClose={closeModal}
             onSubmit={handleFormSubmit}
           />
+          {ConfirmDialogElement}
         </div>
       </section>
     </>

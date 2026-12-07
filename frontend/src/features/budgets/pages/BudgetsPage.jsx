@@ -18,6 +18,7 @@ import {
   formatMoney,
   monthLabel,
 } from "../../../shared/utils/format.js";
+import { useConfirm } from "../../../shared/hooks/useConfirm.js";
 
 export default function BudgetsPage({ embedded = false }) {
   const {
@@ -36,6 +37,7 @@ export default function BudgetsPage({ embedded = false }) {
   } = useBudgets();
 
   const { user } = useAuth();
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const currency = user?.currency || "COP";
 
   const PageWrapper = embedded ? "div" : "main";
@@ -102,14 +104,14 @@ export default function BudgetsPage({ embedded = false }) {
   };
 
   const handleDelete = async (budget) => {
-    const confirmed = window.confirm(
-      `¿Seguro que deseas eliminar el presupuesto de ${budget.categoryName} para ${monthLabel(month)}?`,
-    );
-
-    if (!confirmed) return;
-
-    clearMessages();
-    await removeBudget(budget.id);
+    await confirm({
+      title: "Eliminar presupuesto",
+      message: `¿Seguro que deseas eliminar el presupuesto de ${budget.categoryName} para ${monthLabel(month)}?`,
+      onConfirm: async () => {
+        clearMessages();
+        await removeBudget(budget.id);
+      },
+    });
   };
 
   return (
@@ -428,6 +430,7 @@ export default function BudgetsPage({ embedded = false }) {
           </section>
         </div>
       </div>
+      {ConfirmDialogElement}
     </>
   );
 }

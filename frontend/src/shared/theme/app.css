@@ -98,6 +98,11 @@ body { background:var(--fp-bg); color:var(--fp-text); font-family:var(--bulma-fa
 .modal-card-title { min-width:0; font-size:clamp(1rem,4vw,1.25rem); overflow-wrap:anywhere; }
 .modal-card .columns { margin-inline:0; }
 .modal-card .column { padding-inline:.5rem; }
+.fp-confirm-dialog .modal-card { overflow:hidden; border:1px solid var(--fp-border); border-radius:16px; background:var(--fp-surface); color:var(--fp-text); box-shadow:var(--fp-shadow-lg); }
+.fp-confirm-dialog .modal-card-head,.fp-confirm-dialog .modal-card-body,.fp-confirm-dialog .modal-card-foot { background:var(--fp-surface); color:var(--fp-text); border-color:var(--fp-border); }
+.fp-confirm-dialog .modal-card-foot { justify-content:flex-end; }
+.fp-confirm-dialog .modal-card-foot .button:not(.is-danger) { background:var(--fp-surface); color:var(--fp-text); border-color:var(--fp-border); }
+.fp-confirm-dialog .modal-card-foot .button { min-height:2.75rem; }
 .fp-topbar .container { gap:.75rem; flex-wrap:wrap; }
 .fp-topbar .container > span { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
 .fp-topbar .fp-iconbtn { flex:none; }
@@ -143,6 +148,11 @@ body { background:var(--fp-bg); color:var(--fp-text); font-family:var(--bulma-fa
   .fp-auth-section { padding:1.25rem 1rem; }
   .fp-auth-card { padding:1rem; }
   .fp-strip { margin-top:0; }
+  .fp-confirm-dialog { padding:.75rem; }
+  .fp-confirm-dialog .modal-card { width:100%; }
+  .fp-confirm-dialog .modal-card-foot { padding:1rem; }
+  .fp-confirm-dialog .modal-card-foot .buttons { width:100%; }
+  .fp-confirm-dialog .modal-card-foot .button { width:100%; min-height:2.75rem; }
 }
 @media screen and (min-width:48rem) and (max-width:63.9375rem) {
   .fp-kpi-columns { display:flex; flex-wrap:wrap; }
