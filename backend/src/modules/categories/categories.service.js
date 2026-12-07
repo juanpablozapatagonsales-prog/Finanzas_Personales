@@ -127,6 +127,7 @@ export async function updateCategory({
          FROM transactions
          WHERE category_id = $1
            AND user_id = $2
+           AND deleted_at IS NULL
        ) AS has_transactions`,
       [categoryId, userId],
     );
@@ -196,18 +197,126 @@ export async function updateCategory({
   }
 }
 
-// Eliminar una categoría si no tiene movimientos asociados.
+// Eliminar una categoría si no tiene movimientos activos asociados.
 export async function deleteCategory(categoryId, userId) {
+  const client = await pool.connect();
+
   try {
-    const { rows } = await pool.query(
+    await client.query("BEGIN");
+
+    const categoryResult = await client.query(
+      `SELECT id
+       FROM categories
+       WHERE id = $1 AND user_id = $2
+       FOR UPDATE`,
+      [categoryId, userId],
+    );
+
+    if (!categoryResult.rows.length) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    const countResult = await client.query(
+      `SELECT COUNT(*)::int AS transactions_count
+       FROM transactions
+       WHERE category_id = $1
+         AND user_id = $2
+         AND deleted_at IS NULL`,
+      [categoryId, userId],
+    );
+    const transactionsCount = countResult.rows[0].transactions_count;
+
+    if (transactionsCount > 0) {
+      await client.query("COMMIT");
+      return { deleted: false, transactionsCount };
+    }
+
+    await client.query(
+      `DELETE FROM transactions
+       WHERE category_id = $1
+         AND user_id = $2
+         AND deleted_at IS NOT NULL`,
+      [categoryId, userId],
+    );
+
+    const deleteResult = await client.query(
       `DELETE FROM categories
        WHERE id = $1 AND user_id = $2
        RETURNING id`,
       [categoryId, userId],
     );
 
-    return rows[0] || null;
+    await client.query("COMMIT");
+    return {
+      deleted: deleteResult.rowCount === 1,
+      transactionsCount: 0,
+    };
   } catch (error) {
+    await client.query("ROLLBACK");
     handleDatabaseError(error);
+  } finally {
+    client.release();
+  }
+}
+
+export async function reassignCategoryTransactions({
+  categoryId,
+  targetCategoryId,
+  userId,
+}) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const { rows } = await client.query(
+      `SELECT id, type
+       FROM categories
+       WHERE user_id = $1
+         AND id = ANY($2::integer[])
+       ORDER BY id
+       FOR UPDATE`,
+      [userId, [categoryId, targetCategoryId]],
+    );
+
+    if (rows.length !== 2) {
+      throw new ApiError(404, "Categoría origen o destino no encontrada.");
+    }
+
+    const sourceCategory = rows.find(
+      (category) => category.id === categoryId,
+    );
+    const targetCategory = rows.find(
+      (category) => category.id === targetCategoryId,
+    );
+
+    if (!sourceCategory || !targetCategory) {
+      throw new ApiError(404, "Categoría origen o destino no encontrada.");
+    }
+
+    if (sourceCategory.type !== targetCategory.type) {
+      throw new ApiError(
+        400,
+        "Las categorías deben ser del mismo tipo.",
+      );
+    }
+
+    const { rowCount } = await client.query(
+      `UPDATE transactions
+       SET category_id = $1
+       WHERE category_id = $2
+         AND user_id = $3
+         AND deleted_at IS NULL`,
+      [targetCategoryId, categoryId, userId],
+    );
+
+    await client.query("COMMIT");
+    return rowCount;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    handleDatabaseError(error);
+  } finally {
+    client.release();
   }
 }

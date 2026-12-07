@@ -1,6 +1,7 @@
 
 const VALID_TYPES = ["income", "expense", "ingreso", "gasto"];
 const MAX_MONTHLY_LIMIT = 999999999999.99;
+const MAX_CATEGORY_ID = 2147483647;
 
 const ALLOWED_FIELDS = new Set([
   "name",
@@ -164,6 +165,28 @@ export function validateUpdateCategory(data) {
   if (data.color !== undefined) {
     const colorError = validateColor(data.color);
     if (colorError) errors.push(colorError);
+  }
+
+  return errors;
+}
+
+export function validateReassignCategory(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    return ["Debes enviar el identificador de la categoría destino."];
+  }
+
+  const errors = Object.keys(data)
+    .filter((field) => field !== "targetCategoryId")
+    .map((field) => `El campo "${field}" no está permitido.`);
+
+  const targetCategoryId = Number(data.targetCategoryId);
+
+  if (
+    !Number.isInteger(targetCategoryId) ||
+    targetCategoryId <= 0 ||
+    targetCategoryId > MAX_CATEGORY_ID
+  ) {
+    errors.push("El identificador de la categoría destino no es válido.");
   }
 
   return errors;
