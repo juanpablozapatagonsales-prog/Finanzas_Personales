@@ -28,7 +28,7 @@ export default function ManagementPage() {
 
             {/* PESTAÑAS */}
             <div
-              className="buttons has-addons mb-0"
+              className="buttons has-addons fp-management-tabs mb-0"
               role="tablist"
               aria-label="Gestión financiera"
             >

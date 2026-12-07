@@ -5,7 +5,7 @@ const FALLBACK_COLORS = ['#0b3c49', '#e0a526', '#d1495b', '#6a4c93', '#2a9d6f', 
 
 export default function CategoryBreakdown({ title, items, currency }) {
   return (
-    <div className="box">
+    <div className="box fp-chart-box">
       <h2 className="title is-5">{title}</h2>
 
       {items.length === 0 && <p className="has-text-grey">Sin movimientos en este periodo.</p>}
@@ -18,11 +18,11 @@ export default function CategoryBreakdown({ title, items, currency }) {
 
         return (
           <div key={c.id} className="mb-4">
-            <div className="is-flex is-justify-content-space-between is-align-items-center is-size-7 mb-1">
+            <div className="is-flex is-justify-content-space-between is-align-items-center is-size-7 mb-1 fp-category-line">
               <span>
                 <span
                   aria-hidden="true"
-                  style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: color, marginRight: 8 }}
+                  style={{ display: 'inline-block', width: '.625rem', height: '.625rem', borderRadius: '.1875rem', background: color, marginRight: '.5rem' }}
                 />
                 {c.name}
               </span>

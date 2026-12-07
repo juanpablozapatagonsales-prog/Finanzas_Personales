@@ -82,9 +82,11 @@ export default function SiteHeader({ variant = "landing" }) {
             </a>
 
             <button
+              type="button"
               className={`navbar-burger ${open ? "is-active" : ""}`}
-              aria-label="Menú"
+              aria-label={open ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={open}
+              aria-controls="fp-navbar-menu"
               onClick={() => setOpen(!open)}
               style={{ border: 0, background: "none" }}
             >
@@ -95,7 +97,10 @@ export default function SiteHeader({ variant = "landing" }) {
             </button>
           </div>
 
-          <div className={`navbar-menu ${open ? "is-active" : ""}`}>
+          <div
+            id="fp-navbar-menu"
+            className={`navbar-menu ${open ? "is-active" : ""}`}
+          >
             <div className="navbar-end is-align-items-center">
               {(LINKS[variant] || LINKS.landing).map(([href, label]) => (
                 <a

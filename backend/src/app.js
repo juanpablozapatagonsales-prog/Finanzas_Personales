@@ -16,14 +16,37 @@ import budgetsRoutes from "./modules/budgets/budgets.routes.js";
 
 const app = express();
 
-// Configuración general.
+const configuredOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+if (process.env.NODE_ENV !== 'production') {
+  configuredOrigins.push('http://localhost:5173');
+}
+
+const allowedOrigins = new Set(configuredOrigins);
+
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN?.split(",") || true,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+
+      callback(new Error(`Origen no permitido por CORS: ${origin}`));
+    },
+    allowedHeaders: ['Authorization', 'Content-Type'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   }),
 );
 
 app.use(express.json());
+
+app.get('/health', (req, res) => {
+  res.json({ ok: true });
+});
 
 // Estado de la API.
 app.get("/api/health", (req, res) => {

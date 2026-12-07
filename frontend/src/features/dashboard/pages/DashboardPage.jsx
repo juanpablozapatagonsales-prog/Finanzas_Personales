@@ -126,11 +126,11 @@ export default function DashboardPage() {
       <SiteHeader variant="app" />
 
       <main
-        className="section"
+        className="section fp-page-section"
         style={{ minHeight: '80vh' }}
       >
         <div className="container">
-          <div className="level is-mobile mb-5">
+          <div className="level fp-page-header mb-5">
             <div className="level-left">
               <div>
                 <h1 className="title is-3 mb-1">
@@ -190,19 +190,19 @@ export default function DashboardPage() {
 
           {loading && !data && (
             <div
-              className="columns is-multiline"
+              className="columns is-multiline fp-kpi-columns"
               aria-label="Cargando"
             >
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="column is-6-tablet is-3-desktop"
+                  className="column is-full-mobile is-half-tablet is-one-quarter-desktop"
                 >
                   <div
                     className="skeleton-block"
                     style={{
-                      height: 120,
-                      borderRadius: 16,
+                      minHeight: '7.5rem',
+                      borderRadius: '1rem',
                     }}
                   />
                 </div>
@@ -263,8 +263,8 @@ export default function DashboardPage() {
                 </div>
               )}
 
-              <div className="columns is-multiline">
-                <div className="column is-6-tablet is-3-desktop">
+              <div className="columns is-multiline fp-kpi-columns">
+                <div className="column is-full-mobile is-half-tablet is-one-quarter-desktop">
                   <KpiCard
                     icon={ArrowUpCircle}
                     tone="is-income"
@@ -276,7 +276,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="column is-6-tablet is-3-desktop">
+                <div className="column is-full-mobile is-half-tablet is-one-quarter-desktop">
                   <KpiCard
                     icon={ArrowDownCircle}
                     tone="is-expense"
@@ -293,7 +293,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="column is-6-tablet is-3-desktop">
+                <div className="column is-full-mobile is-half-tablet is-one-quarter-desktop">
                   <KpiCard
                     icon={PiggyBank}
                     label="Tasa de ahorro"
@@ -305,7 +305,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="column is-6-tablet is-3-desktop">
+                <div className="column is-full-mobile is-half-tablet is-one-quarter-desktop">
                   <KpiCard
                     icon={noBase ? Receipt : Percent}
                     tone="is-orange"
@@ -332,15 +332,15 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="columns">
-                <div className="column is-5">
+              <div className="columns is-multiline fp-dashboard-row">
+                <div className="column is-full-mobile is-5-desktop">
                   <BalanceOverview
                     balance={data.balance}
                     currency={currency}
                   />
                 </div>
 
-                <div className="column is-7">
+                <div className="column is-full-mobile is-7-desktop">
                   <DonutChart
                     items={data.categories.expense}
                     total={data.balance.expense}
@@ -349,8 +349,8 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="columns">
-                <div className="column is-7">
+              <div className="columns is-multiline fp-dashboard-row">
+                <div className="column is-full-mobile is-7-desktop">
                   <CategoryBreakdown
                     title="Gastos y presupuestos"
                     items={data.categories.expense}
@@ -358,7 +358,7 @@ export default function DashboardPage() {
                   />
                 </div>
 
-                <div className="column is-5">
+                <div className="column is-full-mobile is-5-desktop">
                   <CategoryBreakdown
                     title="Ingresos por categoría"
                     items={data.categories.income}
@@ -370,7 +370,7 @@ export default function DashboardPage() {
           )}
 
           <div className="mt-6">
-            <div className="level is-mobile mb-3">
+            <div className="level fp-page-header mb-3">
               <div className="level-left">
                 <h2 className="title is-5 mb-0">
                   Movimientos

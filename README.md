@@ -1,189 +1,199 @@
-# 💰 Administración de Finanzas Personales (PWA)
+# Finanzas Personales
 
-Aplicación web progresiva (PWA) e instalable para gestionar ingresos, egresos, categorías y presupuestos mensuales desde cualquier dispositivo.
+Aplicación web para registrar ingresos y egresos, organizados por categorías.
+Permite administrar presupuestos mensuales y consultar resúmenes de balance y gasto.
+Incluye autenticación de usuarios y configuración básica del perfil.
 
-- 🌐 **Frontend (Vercel):** `https://TU-APP.vercel.app`
-- 🔌 **API (Render):** `https://TU-API.onrender.com` · Swagger en `/api/docs`
+## Funcionalidades
 
-## ✨ Módulos principales
+- Registro e inicio de sesión; consulta y edición del perfil.
+- Creación, edición, consulta y eliminación de categorías.
+- Registro y consulta filtrada de ingresos y gastos.
+- Administración de presupuestos mensuales por categoría.
+- Dashboard con balance, indicadores y desglose por categoría.
 
-- **Autenticación y Perfil:** registro e inicio de sesión con JWT, moneda y presupuesto base.
-- **Dashboard Analítico:** balance del mes (ingresos vs. gastos), KPIs y desglose por categoría.
-- **Transacciones (CRUD):** ingresos y gastos con fecha, monto, descripción y categoría.
-- **Filtros y búsqueda:** por rango de fechas, tipo, categoría y texto.
-- **Categorías y presupuestos:** límites mensuales con alertas visuales al superarlos.
+## Tecnologías
 
-## 🧱 Stack
+- **Backend:** Node.js (`>=18`, requisito declarado en `backend/package.json`); Express `^4.21.0`, `pg` `^8.13.0`, `jsonwebtoken` `^9.0.2`, `bcryptjs` `^2.4.3`, `cors` `^2.8.5`, `dotenv` `^16.4.5`, `swagger-jsdoc` `^6.3.0` y `swagger-ui-express` `^5.0.1`.
+- **Frontend:** React y React DOM `^19.3.1`, Vite `^8.4.0`, `@vitejs/plugin-react` `^6.3.0`, Bulma `^1.0.4`, `lucide-react` `^1.85.0` y ESLint `^10.15.0`.
+- **Base de datos:** PostgreSQL mediante `pg` `^8.13.0`; Neon es el proveedor previsto para producción. El repositorio no fija una versión del servidor PostgreSQL.
 
-| Capa          | Tecnología                                                                              |
-| ------------- | --------------------------------------------------------------------------------------- |
-| Frontend      | React 19 + Vite + Bulma + lucide-react                                                  |
-| Backend       | Node.js + Express (ESM) + JWT + bcryptjs + Swagger (swagger-jsdoc / swagger-ui-express) |
-| Base de datos | PostgreSQL en Neon (`pg`)                                                               |
-| PWA           | `manifest.json` + Service Worker (`public/sw.js`)                                       |
-| Despliegue    | Render (API) + Vercel (web)                                                             |
+## Arquitectura
 
-```
-db/            schema/ (schema.sql, der-notes.md), queries/ y seed/
-backend/src/   config/ · middlewares/ · modules/<feature>/ · utils/
-frontend/src/  app/ · features/<feature>/ · shared/
-```
+El backend y el frontend se organizan por módulos funcionales (vertical slices): cada módulo agrupa las piezas que implementan una funcionalidad.
 
-## 🚀 Puesta en marcha local
-
-**Requisitos:** Node 20+, acceso al proyecto de Neon y Git.
-
-### 1. Base de datos (Neon)
-
-Cada integrante trabaja en **su propia rama de Neon**, para no dañar los datos de los demás.
-
-1. Entra a [console.neon.tech](https://console.neon.tech) → proyecto → **Branches** → **Create branch**.
-2. Nómbrala `dev-tunombre` y deja **main** como _Parent branch_.
-3. Abre **SQL Editor** (verifica arriba que estés en TU rama) y ejecuta en orden:
-   1. todo `db/schema/schema.sql`
-   2. todo `db/seed/01_users_seed.sql` (crea el usuario semilla `id = 1`)
-4. Botón **Connect** → elige tu rama → copia la cadena de conexión (con _Show password_).
-
-> ⚠️ La cadena de conexión es una clave: solo va en `.env`, nunca en GitHub ni en el chat del grupo.
-
-_(Opción alternativa: PostgreSQL local con `createdb -U postgres finanzas_personales` y `psql -U postgres -d finanzas_personales -f db/schema/schema.sql`.)_
-
-### 2. Backend
-
-```bash
-cd backend
-cp .env.example .env
+```text
+.
+├── backend/
+│   ├── src/
+│   ├── server.js
+│   ├── package.json
+│   └── .env.example
+├── db/
+│   ├── schema/
+│   ├── seed/
+│   └── queries/
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── vercel.json
+│   └── .env.example
+└── README.md
 ```
 
-Abre `backend/.env` y completa:
+- `backend/src/modules/` contiene auth, categorías, transacciones, presupuestos y dashboard, con sus rutas y lógica asociada.
+- `backend/src/config/` configura PostgreSQL y Swagger; `middlewares/` contiene autenticación JWT, validación y manejo de errores; `utils/` reúne utilidades del backend.
+- `frontend/src/features/` agrupa las pantallas y servicios por funcionalidad; `app/` inicializa la aplicación y `shared/` contiene componentes, hooks, servicios, tema y utilidades compartidos.
+- `db/schema/` contiene el esquema y los índices; `db/seed/` contiene datos de desarrollo; `db/queries/` guarda consultas SQL utilizadas como referencia para las consultas analíticas.
 
-```
-PORT=4000
-DATABASE_URL=<tu cadena de conexión de Neon>
-JWT_SECRET=<cualquier texto largo>
-CORS_ORIGIN=http://localhost:5173
-```
+## Requisitos previos
 
-```bash
-npm install
-npm run dev              # http://localhost:4000
-```
+- Node.js `20.19+` o `22.12+` para ejecutar backend y frontend con la versión de Vite declarada. El backend por sí solo declara Node.js `>=18`.
+- Una base de datos PostgreSQL accesible mediante una URL de conexión. Neon es el proveedor utilizado para despliegue.
+- Git y npm.
 
-- Debe aparecer `✅ Conexión exitosa a PostgreSQL`.
-- Salud: `GET /api/health` · Documentación: **http://localhost:4000/api/docs**
+## Instalación y ejecución local
 
-### 3. Frontend
+1. Clona el repositorio:
 
-En otra terminal:
+   ```bash
+   git clone https://github.com/juanpablozapatagonsales-prog/Finanzas_Personales.git
+   cd Finanzas_Personales
+   ```
 
-```bash
-cd frontend
-cp .env.example .env
-```
+2. Crea una base de datos PostgreSQL y ejecuta los archivos SQL en el orden indicado en [Base de datos](#base-de-datos).
 
-Verifica que `frontend/.env` tenga:
+3. En una terminal, configura y ejecuta el backend:
 
-```
-VITE_API_URL=http://localhost:4000
-VITE_USE_MOCK=false
-```
+   ```bash
+   cd backend
+   cp .env.example .env
+   npm install
+   npm run dev
+   ```
 
-```bash
-npm install
-npm run dev              # http://localhost:5173
-```
+   En PowerShell, el comando para copiar el archivo también puede escribirse como `Copy-Item .env.example .env`. Completa el archivo `.env` con las variables de backend de la sección [Variables de entorno](#variables-de-entorno).
 
-> Para ver el dashboard sin backend ni login: `VITE_USE_MOCK=true` en `frontend/.env` (y reinicia `npm run dev`).
+4. En otra terminal, configura y ejecuta el frontend:
 
-## 🔐 Autenticación (módulo `auth`)
+   ```bash
+   cd frontend
+   cp .env.example .env
+   npm install
+   npm run dev
+   ```
 
-| Método | Ruta                 | Descripción                                  | Requiere token |
-| ------ | -------------------- | -------------------------------------------- | :------------: |
-| POST   | `/api/auth/register` | Crea una cuenta (contraseña con bcrypt)      |       No       |
-| POST   | `/api/auth/login`    | Devuelve `{ token, user }`                   |       No       |
-| GET    | `/api/auth/profile`  | Ver mi perfil                                |       Sí       |
-| PUT    | `/api/auth/profile`  | Actualizar nombre, moneda y presupuesto base |       Sí       |
+   En PowerShell, usa `Copy-Item .env.example .env`. Completa `.env` con las variables de frontend de la sección [Variables de entorno](#variables-de-entorno).
 
-- La contraseña debe tener **mínimo 8 caracteres**.
-- Las rutas privadas usan el middleware `authJwt` y esperan `Authorization: Bearer <token>`.
-- El token se guarda en el navegador (`localStorage`, clave `token`) y la sesión sobrevive a recargar la página.
-- **Para los demás módulos:** protejan sus rutas con `authJwt` y lean el usuario desde `req.user.id`.
+## Variables de entorno
 
-### Pantallas del frontend
+| Nombre | Para qué sirve | Dónde se usa |
+|---|---|---|
+| `DATABASE_URL` | URL de conexión a PostgreSQL. | Backend |
+| `JWT_SECRET` | Firma y verificación de tokens de sesión. | Backend |
+| `FRONTEND_URL` | Orígenes del frontend permitidos por CORS; admite varios separados por coma. | Backend |
+| `PORT` | Puerto de escucha del servidor. | Backend; Render lo asigna en producción |
+| `VITE_API_URL` | URL base del backend consumido por el frontend. | Frontend |
+| `VITE_USE_MOCK` | Controla si el dashboard usa datos de ejemplo en vez de llamar a la API. | Frontend |
 
-| Ruta          | Pantalla          | Acceso          |
-| ------------- | ----------------- | --------------- |
-| `#/`          | Landing           | Público         |
-| `#/registro`  | Crear cuenta      | Solo sin sesión |
-| `#/login`     | Iniciar sesión    | Solo sin sesión |
-| `#/dashboard` | Dashboard         | Requiere sesión |
-| `#/perfil`    | Ajustes de perfil | Requiere sesión |
+## Base de datos
 
-### Cómo probar el módulo de auth
+En Neon, abre el SQL Editor de la base elegida y ejecuta estos archivos en este orden:
 
-**Desde la web:**
+1. `db/schema/schema.sql`: crea usuarios, categorías y transacciones.
+2. `db/schema/budgets.sql`: crea la tabla e índices de presupuestos.
+3. `db/schema/transactions-filters-indexes.sql`: agrega el índice para filtrar transacciones.
 
-1. Abre `http://localhost:5173/#/registro` y crea una cuenta. Debe llevarte al dashboard.
-2. Recarga con F5: la sesión debe mantenerse.
-3. Entra a `#/perfil`, cambia moneda o presupuesto base y guarda.
-4. Presiona **Salir** e intenta abrir `#/dashboard`: debe mandarte a `#/login`.
+`db/seed/01_users_seed.sql` es solo para desarrollo. El valor de `password_hash` del archivo es un marcador de posición; reemplázalo por un hash válido antes de intentar autenticar ese usuario. No ejecutes el seed en producción.
 
-**Desde Swagger (`/api/docs`):**
+## Scripts disponibles
 
-1. `POST /api/auth/register` → _Try it out_ → **Execute** (código **201**).
-2. `POST /api/auth/login` → copia el valor de `token` (sin comillas).
-3. Botón **Authorize** (arriba a la derecha) → pega solo el token → **Authorize** → **Close** (no uses _Logout_).
-4. Prueba `GET /api/auth/profile` (código **200**).
+**Backend** — ejecutar desde `backend/`:
 
-### Usuario semilla
+- `npm run dev`: inicia el servidor con `node --watch`.
+- `npm start`: inicia el servidor con Node.js.
+- `npm test`: no ejecuta pruebas; el script actual termina con “no test specified”.
 
-`db/seed/01_users_seed.sql` crea un usuario con `id = 1` para que todos puedan probar sus módulos (categorías, transacciones) sin registrarse antes. Si ya tenían su rama de Neon creada, ejecuten ese archivo en ella.
+**Frontend** — ejecutar desde `frontend/`:
 
-## 📊 Endpoint del dashboard
+- `npm run dev`: inicia Vite en modo desarrollo.
+- `npm run build`: genera la compilación de producción en `dist/`.
+- `npm run lint`: ejecuta ESLint.
+- `npm run preview`: sirve localmente la compilación generada.
 
-`GET /api/dashboard/summary?month=YYYY-MM` · requiere `Authorization: Bearer <token>`
+## API
 
-Devuelve `balance` (ingresos, gastos, neto), `kpis` (tasa de ahorro, gasto diario promedio, nº de movimientos, uso del presupuesto base, categorías excedidas) y `categories` (gastos e ingresos con % del total y % del límite mensual). Las consultas usan `SUM` + `GROUP BY` (ver `db/queries/dashboard.sql`).
+Las rutas de módulos se montan bajo `/api`. Todas las rutas de categorías, transacciones, presupuestos y dashboard requieren un token JWT. Las rutas de registro e inicio de sesión son públicas.
 
-## 📲 PWA
+| Método | Ruta | Descripción | Token JWT |
+|---|---|---|---|
+| GET | `/health` | Comprueba que el proceso responde. | No |
+| GET | `/api/health` | Devuelve el estado de la API. | No |
+| POST | `/api/auth/register` | Registra un usuario. | No |
+| POST | `/api/auth/login` | Inicia sesión y devuelve el token y el usuario. | No |
+| GET | `/api/auth/profile` | Consulta el perfil del usuario autenticado. | Sí |
+| PUT | `/api/auth/profile` | Actualiza nombre, moneda o presupuesto base. | Sí |
+| GET | `/api/categories` | Lista las categorías del usuario. | Sí |
+| POST | `/api/categories` | Crea una categoría. | Sí |
+| PUT | `/api/categories/:id` | Actualiza una categoría. | Sí |
+| DELETE | `/api/categories/:id` | Elimina una categoría si no tiene movimientos asociados. | Sí |
+| GET | `/api/transactions` | Lista movimientos con filtros y paginación. | Sí |
+| POST | `/api/transactions` | Registra un ingreso o gasto. | Sí |
+| PUT | `/api/transactions/:id` | Actualiza un movimiento. | Sí |
+| DELETE | `/api/transactions/:id` | Da de baja lógicamente un movimiento. | Sí |
+| GET | `/api/budgets` | Consulta presupuestos; permite filtrar por mes. | Sí |
+| POST | `/api/budgets` | Crea un presupuesto mensual. | Sí |
+| PUT | `/api/budgets/:id` | Actualiza el monto de un presupuesto. | Sí |
+| DELETE | `/api/budgets/:id` | Elimina un presupuesto. | Sí |
+| GET | `/api/dashboard/summary` | Devuelve el resumen del mes solicitado o del mes actual. | Sí |
 
-- `frontend/public/manifest.json` + íconos 192/512/maskable.
-- `frontend/public/sw.js`: precachea el _app shell_ y cachea estáticos; la interfaz abre sin conexión. Las llamadas a la API **no** se cachean (datos privados).
-- El SW se registra solo en producción. Para probarlo: `npm run build && npm run preview` → DevTools › Application › _Install_.
+Las rutas protegidas esperan `Authorization: Bearer <token>`. Swagger está disponible localmente en `http://localhost:4000/api/docs`.
 
-## ☁️ Despliegue
+## Despliegue
 
-### Backend en Render (Web Service)
+Orden recomendado: prepara Neon y aplica los esquemas de [Base de datos](#base-de-datos), despliega el backend y después configura y despliega el frontend.
 
-- **Root Directory:** `backend` · **Build:** `npm install` · **Start:** `npm start`
-- **Base de datos:** Neon (rama main). Ejecuta `schema.sql` y el seed en main desde el SQL Editor.
-- **Variables:** `DATABASE_URL=<cadena de Neon>`, `JWT_SECRET`, `CORS_ORIGIN=https://TU-APP.vercel.app`
+**Render — backend**
 
-### Frontend en Vercel
+- Root Directory: `backend`.
+- Build Command: `npm install`.
+- Start Command: `npm start`.
+- Configura las variables de backend de [Variables de entorno](#variables-de-entorno). Render asigna `PORT`.
+- Health Check Path: `/health`.
 
-- **Root Directory:** `frontend` · **Framework:** Vite · **Build:** `npm run build` · **Output:** `dist`
-- **Variable:** `VITE_API_URL=https://TU-API.onrender.com`
+**Vercel — frontend**
 
-## 🌿 Flujo de trabajo (GitFlow)
+- Root Directory: `frontend`.
+- Build Command: `npm run build`.
+- Output Directory: `dist`.
+- Configura `VITE_API_URL` con la URL base pública del backend de Render, sin añadir `/api`.
+- `frontend/vercel.json` redirige las rutas de la aplicación a `index.html`.
 
-- `main`: código estable listo para producción (solo recibe merges desde `release/*` o `hotfix/*`).
-- `develop`: rama de integración del equipo.
-- `feature/<nombre>`: ramas individuales; parten de `develop` y se integran con Pull Request.
+**Neon — base de datos**
 
-### Para traer los cambios de otro integrante
+- Configura `DATABASE_URL` en Render y ejecuta los archivos SQL en el orden descrito en [Base de datos](#base-de-datos).
 
-```bash
-git checkout develop
-git pull origin develop
-git checkout feature/<tu-rama>
-git merge develop
-```
+## Flujo de trabajo del equipo
 
-Si Git avisa de cambios locales sin guardar, haz primero `git add .` y `git commit`. Después de actualizar, corre `npm install` en `backend` y `frontend` por si hay dependencias nuevas.
+El historial de Git contiene las ramas `main`, `develop` y `feature/*`; también hay ramas con los prefijos `feat/*` y `fix/*`. El historial registra integraciones de ramas de trabajo en `develop` mediante Pull Requests y merges de `develop` a `main`. No hay una guía versionada que establezca requisitos de revisión o pruebas para contribuir.
 
-### Reglas de la base de datos
+## Limitaciones conocidas
 
-- Todo cambio a la base se escribe en un archivo `.sql` dentro de `db/` y se sube a Git. Si solo se hizo en la web de Neon, los demás no se enteran.
-- Cada integrante edita solo sus tablas.
-- Nadie modifica la rama **main** de Neon, solo el líder.
-- `.env` nunca se sube a GitHub.
+- La conexión PostgreSQL configura `rejectUnauthorized: false`: usa SSL, pero no valida el certificado del servidor.
+- `/health` responde sin comprobar la conexión a la base de datos; un fallo de PostgreSQL no necesariamente hará fallar ese health check.
+- El esquema se aplica manualmente con los archivos SQL; el backend no ejecuta migraciones al arrancar.
+- El script de pruebas del backend todavía no está configurado. El seed también requiere sustituir su marcador de hash antes de poder autenticar el usuario de desarrollo.
+
+## Autores
+
+Identidades que aparecen como autoras en el historial de Git:
+
+- Jose Isamel Diaz Vidarte
+- juandeveloper
+- juanpablozapatagonsales
+- Natalia
+- natasuarez
+- ronald2703-gib
+- sebas17-code

@@ -204,11 +204,11 @@ export default function CategoryForm({
             disabled={saving}
             aria-label="Seleccionar color de categoría"
             style={{
-              width: "56px",
-              height: "40px",
-              padding: "3px",
+              width: "3.5rem",
+              height: "2.75rem",
+              padding: ".1875rem",
               border: "1px solid var(--bulma-border, #dbdbdb)",
-              borderRadius: "6px",
+              borderRadius: ".375rem",
               background: "transparent",
               cursor: saving ? "not-allowed" : "pointer",
             }}

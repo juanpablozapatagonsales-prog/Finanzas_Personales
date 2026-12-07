@@ -83,7 +83,7 @@ export default function TransactionTable({
 
   return (
     <div className="box p-0">
-      <div className="table-container">
+      <div className="table-container fp-table-container">
         <table className="table is-fullwidth is-striped is-hoverable mb-0">
           <thead>
             <tr>
