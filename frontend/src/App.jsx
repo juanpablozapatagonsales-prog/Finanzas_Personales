@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 
 import { useAuth } from "./features/auth/hooks/useAuth.js";
@@ -5,14 +6,27 @@ import { useAuth } from "./features/auth/hooks/useAuth.js";
 import LandingPage from "./features/landing/pages/LandingPage.jsx";
 import DashboardPage from "./features/dashboard/pages/DashboardPage.jsx";
 import TransactionsPage from "./features/transactions/pages/TransactionsPage.jsx";
+import ManagementPage from "./features/management/pages/ManagementPage.jsx";
+
 import LoginPage from "./features/auth/pages/LoginPage.jsx";
 import RegisterPage from "./features/auth/pages/RegisterPage.jsx";
 import ProfilePage from "./features/auth/pages/ProfilePage.jsx";
 
-// Enrutado mínimo por hash (#/, #/dashboard, #/transacciones o #/transactions, #/login, #/registro, #/perfil).
+// Enrutamiento por hash.
 const getRoute = () => window.location.hash.replace(/^#/, "") || "/";
 
-const PROTECTED = ["/dashboard", "/perfil", "/transacciones", "/transactions"];
+// Rutas que requieren autenticación.
+const PROTECTED = [
+  "/dashboard",
+  "/perfil",
+  "/transacciones",
+  "/transactions",
+  "/gestion",
+
+  // Se conservan las rutas antiguas.
+  "/categorias",
+  "/presupuestos",
+];
 
 const GUEST_ONLY = ["/login", "/registro"];
 
@@ -21,6 +35,7 @@ export default function App() {
 
   const { isAuthenticated, loading } = useAuth();
 
+  // Escuchar cambios de navegación.
   useEffect(() => {
     const onChange = () => {
       const next = getRoute();
@@ -37,9 +52,15 @@ export default function App() {
     };
   }, []);
 
-  const isProtected = PROTECTED.some((p) => route.startsWith(p));
-  const isGuestOnly = GUEST_ONLY.some((p) => route.startsWith(p));
+  const isProtected = PROTECTED.some((path) =>
+    route.startsWith(path),
+  );
 
+  const isGuestOnly = GUEST_ONLY.some((path) =>
+    route.startsWith(path),
+  );
+
+  // Validar autenticación.
   useEffect(() => {
     if (loading) return;
 
@@ -53,18 +74,49 @@ export default function App() {
   }, [loading, isAuthenticated, isProtected, isGuestOnly]);
 
   if (loading) {
-    return <p className="has-text-centered mt-6">Cargando...</p>;
+    return (
+      <p className="has-text-centered mt-6">
+        Cargando...
+      </p>
+    );
   }
 
   if (isProtected && !isAuthenticated) {
     return null;
   }
 
-  if (route.startsWith("/transacciones")) return <TransactionsPage />;
-  if (route.startsWith("/transactions")) return <TransactionsPage />;
-  if (route.startsWith("/dashboard")) return <DashboardPage />;
-  if (route.startsWith("/perfil")) return <ProfilePage />;
-  if (route.startsWith("/login")) return <LoginPage />;
-  if (route.startsWith("/registro")) return <RegisterPage />;
+  // MÓDULO UNIFICADO
+  if (route.startsWith("/gestion")) {
+    return <ManagementPage />;
+  }
+
+  // MOVIMIENTOS
+  if (
+    route.startsWith("/transacciones") ||
+    route.startsWith("/transactions")
+  ) {
+    return <TransactionsPage />;
+  }
+
+  // DASHBOARD
+  if (route.startsWith("/dashboard")) {
+    return <DashboardPage />;
+  }
+
+  // PERFIL
+  if (route.startsWith("/perfil")) {
+    return <ProfilePage />;
+  }
+
+  // AUTENTICACIÓN
+  if (route.startsWith("/login")) {
+    return <LoginPage />;
+  }
+
+  if (route.startsWith("/registro")) {
+    return <RegisterPage />;
+  }
+
+  // PÁGINA PRINCIPAL
   return <LandingPage />;
 }

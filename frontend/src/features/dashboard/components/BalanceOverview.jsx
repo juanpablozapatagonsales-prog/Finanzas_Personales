@@ -5,7 +5,7 @@ export default function BalanceOverview({ balance, currency }) {
   const max = Math.max(income, expense, 1);
 
   return (
-    <div className="box">
+    <div className="box fp-chart-box">
       <h2 className="title is-5">Balance del mes</h2>
       <p className={`fp-num title is-2 mb-4 ${net >= 0 ? 'fp-income' : 'fp-expense'}`}>
         {formatMoney(net, currency)}

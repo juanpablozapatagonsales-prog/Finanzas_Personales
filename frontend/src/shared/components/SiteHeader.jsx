@@ -1,7 +1,10 @@
+
 import { useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../hooks/useTheme.js";
 import { useAuth } from "../../features/auth/hooks/useAuth.js";
+
+
 
 const LINKS = {
   landing: [
@@ -11,8 +14,11 @@ const LINKS = {
   app: [
     ["#/", "Inicio"],
     ["#/dashboard", "Dashboard"],
+    ["#/transacciones", "Movimientos"],
+    ["#/gestion", "Categorías y presupuestos"],
   ],
 };
+
 
 export function Logo() {
   return (
@@ -30,8 +36,10 @@ export function Logo() {
           strokeLinejoin="round"
         />
       </svg>
+
       <span>
-        Finanzas<small>ADMINISTRADOR PERSONAL</small>
+        Finanzas
+        <small>ADMINISTRADOR PERSONAL</small>
       </span>
     </span>
   );
@@ -41,6 +49,7 @@ export default function SiteHeader({ variant = "landing" }) {
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const { isAuthenticated, logout } = useAuth();
+
   const dark = theme === "dark";
 
   const handleLogout = () => {
@@ -54,6 +63,7 @@ export default function SiteHeader({ variant = "landing" }) {
       <div className="fp-topbar">
         <div className="container is-flex is-justify-content-space-between is-align-items-center">
           <span>Gratis · Instalable como app · Funciona sin conexión</span>
+
           <button
             className="fp-iconbtn"
             onClick={toggleTheme}
@@ -63,16 +73,20 @@ export default function SiteHeader({ variant = "landing" }) {
           </button>
         </div>
       </div>
+
       <nav className="navbar fp-navbar" aria-label="principal">
         <div className="container">
           <div className="navbar-brand">
             <a className="navbar-item" href="#/" aria-label="Inicio">
               <Logo />
             </a>
+
             <button
+              type="button"
               className={`navbar-burger ${open ? "is-active" : ""}`}
-              aria-label="Menú"
+              aria-label={open ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={open}
+              aria-controls="fp-navbar-menu"
               onClick={() => setOpen(!open)}
               style={{ border: 0, background: "none" }}
             >
@@ -82,9 +96,13 @@ export default function SiteHeader({ variant = "landing" }) {
               <span aria-hidden="true" />
             </button>
           </div>
-          <div className={`navbar-menu ${open ? "is-active" : ""}`}>
+
+          <div
+            id="fp-navbar-menu"
+            className={`navbar-menu ${open ? "is-active" : ""}`}
+          >
             <div className="navbar-end is-align-items-center">
-              {LINKS[variant].map(([href, label]) => (
+              {(LINKS[variant] || LINKS.landing).map(([href, label]) => (
                 <a
                   key={href}
                   className="navbar-item"
@@ -104,6 +122,7 @@ export default function SiteHeader({ variant = "landing" }) {
                   >
                     Perfil
                   </a>
+
                   <div className="navbar-item">
                     <button
                       className="button fp-btn-ghost"

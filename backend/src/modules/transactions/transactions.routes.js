@@ -1,3 +1,4 @@
+
 import { Router } from "express";
 
 import {
@@ -126,9 +127,11 @@ router.use(verifyToken);
  *         description: Error de validación o categoría inválida/ajena
  *       401:
  *         description: No autorizado
+ *
  *   get:
  *     tags: [Transactions]
- *     summary: Listar transacciones del usuario autenticado (paginado)
+ *     summary: Listar transacciones con filtros avanzados y paginación
+ *     description: Permite consultar los movimientos del usuario autenticado utilizando filtros opcionales.
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -138,15 +141,59 @@ router.use(verifyToken);
  *           type: integer
  *           default: 1
  *         description: Número de página
+ *
  *       - in: query
  *         name: limit
  *         schema:
  *           type: integer
  *           default: 20
- *         description: Cantidad de registros por página (máximo 100)
+ *           maximum: 100
+ *         description: Cantidad de registros por página
+ *
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: "2026-12-01"
+ *         description: Fecha inicial del rango de búsqueda
+ *
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: "2026-12-05"
+ *         description: Fecha final del rango de búsqueda
+ *
+ *       - in: query
+ *         name: type
+ *         schema:
+ *           type: string
+ *           enum: [ingreso, gasto, income, expense]
+ *         example: gasto
+ *         description: Tipo de movimiento
+ *
+ *       - in: query
+ *         name: categoryId
+ *         schema:
+ *           type: integer
+ *         example: 2
+ *         description: Identificador de la categoría
+ *
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *           maxLength: 255
+ *         example: mercado
+ *         description: Buscar coincidencias parciales en la descripción
+ *
  *     responses:
  *       200:
- *         description: Listado paginado de transacciones
+ *         description: Listado de transacciones filtrado y paginado
+ *       400:
+ *         description: Parámetros de búsqueda inválidos
  *       401:
  *         description: No autorizado
  */
@@ -185,6 +232,7 @@ router.use(verifyToken);
  *         description: Datos inválidos
  *       404:
  *         description: Transacción no encontrada
+ *
  *   delete:
  *     tags: [Transactions]
  *     summary: Eliminar una transacción (baja lógica)

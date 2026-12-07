@@ -1,9 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
-import { fetchDashboardSummary } from '../services/dashboardService.js';
-import { currentMonth, shiftMonth } from '../../../shared/utils/format.js';
+
+import { useCallback, useEffect, useState } from "react";
+
+import { fetchDashboardSummary } from "../services/dashboardService.js";
+
+import {
+  currentMonth,
+  shiftMonth,
+} from "../../../shared/utils/format.js";
 
 export function useDashboard() {
-  const [month, setMonth] = useState(currentMonth);
+  const [month, setMonth] = useState(currentMonth());
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -11,22 +17,51 @@ export function useDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
-    fetchDashboardSummary(month)
-      .then((summary) => !cancelled && setData(summary))
-      .catch((err) => !cancelled && setError(err))
-      .finally(() => !cancelled && setLoading(false));
+    Promise.resolve()
+      .then(() => {
+        if (cancelled) return undefined;
+
+        setLoading(true);
+        setError(null);
+
+        return fetchDashboardSummary(month);
+      })
+      .then((summary) => {
+        if (!cancelled && summary !== undefined) {
+          setData(summary);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
 
     return () => {
       cancelled = true;
     };
   }, [month, reloadKey]);
 
-  const goPrevMonth = useCallback(() => setMonth((m) => shiftMonth(m, -1)), []);
-  const goNextMonth = useCallback(() => setMonth((m) => shiftMonth(m, 1)), []);
-  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+  const goPrevMonth = useCallback(
+    () => setMonth((value) => shiftMonth(value, -1)),
+    [],
+  );
+
+  const goNextMonth = useCallback(
+    () => setMonth((value) => shiftMonth(value, 1)),
+    [],
+  );
+
+  const reload = useCallback(
+    () => setReloadKey((value) => value + 1),
+    [],
+  );
 
   return {
     month,

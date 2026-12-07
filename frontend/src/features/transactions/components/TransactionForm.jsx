@@ -1,14 +1,7 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
-
-const INITIAL_FORM = {
-  type: "gasto",
-  amount: "",
-  categoryId: "",
-  date: todayISO(),
-  description: "",
-};
 
 const normalizeCategoryType = (type) => {
   const value = String(type || "").toLowerCase();
@@ -19,6 +12,36 @@ const normalizeCategoryType = (type) => {
   return null;
 };
 
+function buildInitialForm(initialData) {
+  const rawType = initialData
+    ? String(initialData.type || "gasto").toLowerCase()
+    : "gasto";
+
+  const normalizedType =
+    rawType === "income" || rawType === "ingreso"
+      ? "ingreso"
+      : "gasto";
+
+  const initialCategoryId =
+    initialData?.categoryId ??
+    initialData?.category_id ??
+    "";
+
+  const rawDate =
+    initialData?.date ||
+    initialData?.transaction_date ||
+    initialData?.created_at ||
+    todayISO();
+
+  return {
+    type: normalizedType,
+    amount: initialData?.amount ?? "",
+    categoryId: initialCategoryId,
+    date: String(rawDate).slice(0, 10),
+    description: initialData?.description || "",
+  };
+}
+
 export default function TransactionForm({
   initialData = null,
   categories = [],
@@ -26,8 +49,21 @@ export default function TransactionForm({
   onSubmit,
   onCancel,
 }) {
-  const [form, setForm] = useState(INITIAL_FORM);
+  const [previousInitialData, setPreviousInitialData] =
+    useState(initialData);
+
+  const [form, setForm] = useState(() =>
+    buildInitialForm(initialData),
+  );
+
   const [formError, setFormError] = useState("");
+
+  // Reiniciar el formulario cuando cambia el movimiento seleccionado.
+  if (initialData !== previousInitialData) {
+    setPreviousInitialData(initialData);
+    setForm(buildInitialForm(initialData));
+    setFormError("");
+  }
 
   const filteredCategories = categories.filter((cat) => {
     const categoryType = normalizeCategoryType(cat.type);
@@ -35,40 +71,12 @@ export default function TransactionForm({
     return !categoryType || categoryType === form.type;
   });
 
-  useEffect(() => {
-    const rawType = initialData
-      ? String(initialData.type || "gasto").toLowerCase()
-      : "gasto";
-
-    const normalizedType =
-      rawType === "income" || rawType === "ingreso" ? "ingreso" : "gasto";
-
-    const initialCategoryId =
-      initialData?.categoryId ?? initialData?.category_id ?? "";
-
-    const rawDate =
-      initialData?.date ||
-      initialData?.transaction_date ||
-      initialData?.created_at ||
-      todayISO();
-
-    setForm({
-      type: normalizedType,
-      amount: initialData?.amount ?? "",
-      categoryId: initialCategoryId,
-      date: String(rawDate).slice(0, 10),
-      description: initialData?.description || "",
-    });
-
-    setFormError("");
-  }, [initialData]);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
     if (name === "type") {
-      setForm((prev) => ({
-        ...prev,
+      setForm((previous) => ({
+        ...previous,
         type: value,
         categoryId: "",
       }));
@@ -77,16 +85,16 @@ export default function TransactionForm({
       return;
     }
 
-    setForm((prev) => ({
-      ...prev,
+    setForm((previous) => ({
+      ...previous,
       [name]: value,
     }));
 
     setFormError("");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setFormError("");
 
     const numericAmount = Number(form.amount);
@@ -101,7 +109,9 @@ export default function TransactionForm({
       return;
     }
 
-    const numericCategoryId = form.categoryId ? Number(form.categoryId) : null;
+    const numericCategoryId = form.categoryId
+      ? Number(form.categoryId)
+      : null;
 
     if (
       numericCategoryId !== null &&
@@ -226,7 +236,9 @@ export default function TransactionForm({
       </div>
 
       <div className="field">
-        <label className="label">¿En qué se gastó o de dónde salió?</label>
+        <label className="label">
+          ¿En qué se gastó o de dónde salió?
+        </label>
 
         <div className="control">
           <input

@@ -9,20 +9,20 @@ export default function DonutChart({ items, total, currency }) {
   const bg = colored.length ? `conic-gradient(${stops.join(',')})` : 'var(--fp-border)';
 
   return (
-    <div className="box">
+    <div className="box fp-chart-box">
       <h2 className="title is-5">Distribución de gastos</h2>
-      <div className="is-flex is-align-items-center is-flex-wrap-wrap" style={{ gap: '1.5rem' }}>
+      <div className="fp-donut-layout">
         <div className="fp-donut" style={{ background: bg }} role="img" aria-label="Gráfico de gastos por categoría">
           <div className="fp-donut-center">
             <span className="is-size-7 fp-muted">Total</span>
             <strong className="fp-num">{formatMoney(total, currency)}</strong>
           </div>
         </div>
-        <ul style={{ flex: 1, minWidth: 180 }}>
+        <ul className="fp-donut-legend">
           {colored.length === 0 && <li className="fp-muted">Sin gastos este mes.</li>}
           {colored.map((c) => (
             <li key={c.id} className="is-flex is-justify-content-space-between is-size-7 mb-2">
-              <span><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: c.color, marginRight: 8 }} />{c.name}</span>
+              <span><span aria-hidden="true" style={{ display: 'inline-block', width: '.625rem', height: '.625rem', borderRadius: '.1875rem', background: c.color, marginRight: '.5rem' }} />{c.name}</span>
               <strong className="fp-num">{formatPercent(c.percentage)}</strong>
             </li>
           ))}

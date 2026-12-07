@@ -1,4 +1,13 @@
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '');
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+
+if (import.meta.env.PROD && !configuredApiUrl) {
+  throw new Error('VITE_API_URL debe estar configurado para producción.');
+}
+
+export const API_BASE_URL = (
+  configuredApiUrl ||
+  (import.meta.env.DEV ? 'http://localhost:4000' : '')
+).replace(/\/$/, '');
 
 // Clave donde el módulo de autenticación guarda el JWT
 export const TOKEN_KEY = 'token';
@@ -16,7 +25,7 @@ export async function apiRequest(path, { method = 'GET', body, params } = {}) {
 
   let response;
   try {
-    response = await fetch(`${BASE_URL}${path}${query}`, {
+    response = await fetch(`${API_BASE_URL}${path}${query}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
@@ -30,7 +39,14 @@ export async function apiRequest(path, { method = 'GET', body, params } = {}) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiClientError(data.message || 'Error en la solicitud', response.status);
+    const error = new ApiClientError(
+      data.message || 'Error en la solicitud',
+      response.status,
+    );
+    if (Number.isInteger(data.transactionsCount)) {
+      error.transactionsCount = data.transactionsCount;
+    }
+    throw error;
   }
   return data;
 }
@@ -38,6 +54,7 @@ export async function apiRequest(path, { method = 'GET', body, params } = {}) {
 export const apiClient = {
   get: (path, params) => apiRequest(path, { params }),
   post: (path, body) => apiRequest(path, { method: 'POST', body }),
+  patch: (path, body) => apiRequest(path, { method: 'PATCH', body }),
   put: (path, body) => apiRequest(path, { method: 'PUT', body }),
   delete: (path) => apiRequest(path, { method: 'DELETE' }),
 };
