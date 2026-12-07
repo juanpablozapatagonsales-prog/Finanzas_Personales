@@ -28,6 +28,36 @@ CREATE TABLE IF NOT EXISTS public.budgets (
         UNIQUE (user_id, category_id, month)
 );
 
+DO $$
+DECLARE
+        category_fk_name TEXT;
+        category_fk_cascades BOOLEAN;
+BEGIN
+        SELECT conname, confdeltype = 'c'
+          INTO category_fk_name, category_fk_cascades
+          FROM pg_constraint
+         WHERE conrelid = 'public.budgets'::regclass
+           AND confrelid = 'public.categories'::regclass
+           AND contype = 'f'
+           AND pg_get_constraintdef(oid) LIKE 'FOREIGN KEY (category_id)%'
+         LIMIT 1;
+
+        IF category_fk_name IS NULL OR NOT category_fk_cascades THEN
+            IF category_fk_name IS NOT NULL THEN
+                EXECUTE format(
+                    'ALTER TABLE public.budgets DROP CONSTRAINT %I',
+                    category_fk_name
+                );
+            END IF;
+
+            ALTER TABLE public.budgets
+                ADD CONSTRAINT budgets_category_id_fkey
+                FOREIGN KEY (category_id)
+                REFERENCES public.categories(id)
+                ON DELETE CASCADE;
+        END IF;
+END $$;
+
 -- Índice para consultar los presupuestos de un usuario por mes.
 CREATE INDEX IF NOT EXISTS idx_budgets_user_month
     ON public.budgets (user_id, month DESC);

@@ -9,11 +9,13 @@ import {
   createCategory,
   updateCategory,
   deleteCategory,
+  reassignCategoryTransactions,
 } from "./categories.controller.js";
 
 import {
   validateCreateCategory,
   validateUpdateCategory,
+  validateReassignCategory,
 } from "./categories.schema.js";
 
 const router = Router();
@@ -141,6 +143,51 @@ router.use(authJwt);
  *         description: Categoría no encontrada
  *       409:
  *         description: La categoría tiene movimientos asociados
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message: { type: string, example: Esta categoría tiene 3 movimientos asociados. }
+ *                 transactionsCount: { type: integer, example: 3 }
+ *
+ * /api/categories/{id}/reassign:
+ *   patch:
+ *     tags: [Categories]
+ *     summary: Reasignar los movimientos a otra categoría del mismo tipo
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [targetCategoryId]
+ *             properties:
+ *               targetCategoryId:
+ *                 type: integer
+ *                 minimum: 1
+ *     responses:
+ *       200:
+ *         description: Movimientos reasignados
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message: { type: string }
+ *                 movedCount: { type: integer }
+ *       400:
+ *         description: El destino es inválido o las categorías son de distinto tipo
+ *       404:
+ *         description: Categoría origen o destino no encontrada para el usuario
  */
 
 router.get("/", getCategories);
@@ -155,6 +202,12 @@ router.put(
   "/:id",
   validateRequest(validateUpdateCategory),
   updateCategory,
+);
+
+router.patch(
+  "/:id/reassign",
+  validateRequest(validateReassignCategory),
+  reassignCategoryTransactions,
 );
 
 router.delete("/:id", deleteCategory);

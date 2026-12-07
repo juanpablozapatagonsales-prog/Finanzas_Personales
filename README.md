@@ -4,6 +4,11 @@ Aplicación web para registrar ingresos y egresos, organizados por categorías.
 Permite administrar presupuestos mensuales y consultar resúmenes de balance y gasto.
 Incluye autenticación de usuarios y configuración básica del perfil.
 
+## URL
+
+- backend: https://finanzas-personales-utky.onrender.com/api/docs
+- frontend: https://finanzaspersonales-six-rouge.vercel.app
+
 ## Funcionalidades
 
 - Registro e inicio de sesión; consulta y edición del perfil.
@@ -89,14 +94,14 @@ El backend y el frontend se organizan por módulos funcionales (vertical slices)
 
 ## Variables de entorno
 
-| Nombre | Para qué sirve | Dónde se usa |
-|---|---|---|
-| `DATABASE_URL` | URL de conexión a PostgreSQL. | Backend |
-| `JWT_SECRET` | Firma y verificación de tokens de sesión. | Backend |
-| `FRONTEND_URL` | Orígenes del frontend permitidos por CORS; admite varios separados por coma. | Backend |
-| `PORT` | Puerto de escucha del servidor. | Backend; Render lo asigna en producción |
-| `VITE_API_URL` | URL base del backend consumido por el frontend. | Frontend |
-| `VITE_USE_MOCK` | Controla si el dashboard usa datos de ejemplo en vez de llamar a la API. | Frontend |
+| Nombre          | Para qué sirve                                                               | Dónde se usa                            |
+| --------------- | ---------------------------------------------------------------------------- | --------------------------------------- |
+| `DATABASE_URL`  | URL de conexión a PostgreSQL.                                                | Backend                                 |
+| `JWT_SECRET`    | Firma y verificación de tokens de sesión.                                    | Backend                                 |
+| `FRONTEND_URL`  | Orígenes del frontend permitidos por CORS; admite varios separados por coma. | Backend                                 |
+| `PORT`          | Puerto de escucha del servidor.                                              | Backend; Render lo asigna en producción |
+| `VITE_API_URL`  | URL base del backend consumido por el frontend.                              | Frontend                                |
+| `VITE_USE_MOCK` | Controla si el dashboard usa datos de ejemplo en vez de llamar a la API.     | Frontend                                |
 
 ## Base de datos
 
@@ -127,27 +132,27 @@ En Neon, abre el SQL Editor de la base elegida y ejecuta estos archivos en este 
 
 Las rutas de módulos se montan bajo `/api`. Todas las rutas de categorías, transacciones, presupuestos y dashboard requieren un token JWT. Las rutas de registro e inicio de sesión son públicas.
 
-| Método | Ruta | Descripción | Token JWT |
-|---|---|---|---|
-| GET | `/health` | Comprueba que el proceso responde. | No |
-| GET | `/api/health` | Devuelve el estado de la API. | No |
-| POST | `/api/auth/register` | Registra un usuario. | No |
-| POST | `/api/auth/login` | Inicia sesión y devuelve el token y el usuario. | No |
-| GET | `/api/auth/profile` | Consulta el perfil del usuario autenticado. | Sí |
-| PUT | `/api/auth/profile` | Actualiza nombre, moneda o presupuesto base. | Sí |
-| GET | `/api/categories` | Lista las categorías del usuario. | Sí |
-| POST | `/api/categories` | Crea una categoría. | Sí |
-| PUT | `/api/categories/:id` | Actualiza una categoría. | Sí |
-| DELETE | `/api/categories/:id` | Elimina una categoría si no tiene movimientos asociados. | Sí |
-| GET | `/api/transactions` | Lista movimientos con filtros y paginación. | Sí |
-| POST | `/api/transactions` | Registra un ingreso o gasto. | Sí |
-| PUT | `/api/transactions/:id` | Actualiza un movimiento. | Sí |
-| DELETE | `/api/transactions/:id` | Da de baja lógicamente un movimiento. | Sí |
-| GET | `/api/budgets` | Consulta presupuestos; permite filtrar por mes. | Sí |
-| POST | `/api/budgets` | Crea un presupuesto mensual. | Sí |
-| PUT | `/api/budgets/:id` | Actualiza el monto de un presupuesto. | Sí |
-| DELETE | `/api/budgets/:id` | Elimina un presupuesto. | Sí |
-| GET | `/api/dashboard/summary` | Devuelve el resumen del mes solicitado o del mes actual. | Sí |
+| Método | Ruta                     | Descripción                                              | Token JWT |
+| ------ | ------------------------ | -------------------------------------------------------- | --------- |
+| GET    | `/health`                | Comprueba que el proceso responde.                       | No        |
+| GET    | `/api/health`            | Devuelve el estado de la API.                            | No        |
+| POST   | `/api/auth/register`     | Registra un usuario.                                     | No        |
+| POST   | `/api/auth/login`        | Inicia sesión y devuelve el token y el usuario.          | No        |
+| GET    | `/api/auth/profile`      | Consulta el perfil del usuario autenticado.              | Sí        |
+| PUT    | `/api/auth/profile`      | Actualiza nombre, moneda o presupuesto base.             | Sí        |
+| GET    | `/api/categories`        | Lista las categorías del usuario.                        | Sí        |
+| POST   | `/api/categories`        | Crea una categoría.                                      | Sí        |
+| PUT    | `/api/categories/:id`    | Actualiza una categoría.                                 | Sí        |
+| DELETE | `/api/categories/:id`    | Elimina una categoría si no tiene movimientos asociados. | Sí        |
+| GET    | `/api/transactions`      | Lista movimientos con filtros y paginación.              | Sí        |
+| POST   | `/api/transactions`      | Registra un ingreso o gasto.                             | Sí        |
+| PUT    | `/api/transactions/:id`  | Actualiza un movimiento.                                 | Sí        |
+| DELETE | `/api/transactions/:id`  | Da de baja lógicamente un movimiento.                    | Sí        |
+| GET    | `/api/budgets`           | Consulta presupuestos; permite filtrar por mes.          | Sí        |
+| POST   | `/api/budgets`           | Crea un presupuesto mensual.                             | Sí        |
+| PUT    | `/api/budgets/:id`       | Actualiza el monto de un presupuesto.                    | Sí        |
+| DELETE | `/api/budgets/:id`       | Elimina un presupuesto.                                  | Sí        |
+| GET    | `/api/dashboard/summary` | Devuelve el resumen del mes solicitado o del mes actual. | Sí        |
 
 Las rutas protegidas esperan `Authorization: Bearer <token>`. Swagger está disponible localmente en `http://localhost:4000/api/docs`.
 
@@ -191,7 +196,7 @@ El historial de Git contiene las ramas `main`, `develop` y `feature/*`; también
 Identidades que aparecen como autoras en el historial de Git:
 
 - Jose Isamel Diaz Vidarte
-- 
+-
 - juan pablo zapata
 - Natalia suarez
 - ronald luna
