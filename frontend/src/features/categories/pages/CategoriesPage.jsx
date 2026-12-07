@@ -16,6 +16,7 @@ import CategoryForm from "../components/CategoryForm.jsx";
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import SiteHeader from "../../../shared/components/SiteHeader.jsx";
 import { formatMoney } from "../../../shared/utils/format.js";
+import { useConfirm } from "../../../shared/hooks/useConfirm.js";
 
 export default function CategoriesPage({ embedded = false }) {
   const {
@@ -31,6 +32,7 @@ export default function CategoriesPage({ embedded = false }) {
   } = useCategories();
 
   const { user } = useAuth();
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const currency = user?.currency || "COP";
 
   const PageWrapper = embedded ? "div" : "main";
@@ -98,14 +100,14 @@ export default function CategoriesPage({ embedded = false }) {
   };
 
   const handleDelete = async (category) => {
-    const confirmed = window.confirm(
-      `¿Seguro que deseas eliminar la categoría "${category.name}"? Esta operación no se puede deshacer.`,
-    );
-
-    if (!confirmed) return;
-
-    clearMessages();
-    await removeCategory(category.id);
+    await confirm({
+      title: "Eliminar categoría",
+      message: `¿Seguro que deseas eliminar la categoría "${category.name}"? Esta operación no se puede deshacer.`,
+      onConfirm: async () => {
+        clearMessages();
+        await removeCategory(category.id);
+      },
+    });
   };
 
   const renderCategory = (category) => {
@@ -314,7 +316,19 @@ export default function CategoriesPage({ embedded = false }) {
           </div>
 
           {/* MENSAJES */}
-          {error && (
+          {error && /movimientos asociados/i.test(error) ? (
+            <div className="notification is-warning is-light is-flex is-align-items-center is-justify-content-space-between" role="alert">
+              <p className="mb-0 pr-4">
+                No se puede eliminar esta categoría porque tiene movimientos asociados. Elimina o reasigna esos movimientos primero.
+              </p>
+              <button
+                type="button"
+                className="delete"
+                aria-label="Cerrar aviso"
+                onClick={clearMessages}
+              />
+            </div>
+          ) : error ? (
             <div
               className="notification is-danger is-light"
               role="alert"
@@ -322,7 +336,7 @@ export default function CategoriesPage({ embedded = false }) {
               <strong>No se pudo completar la operación.</strong>
               <p>{error}</p>
             </div>
-          )}
+          ) : null}
 
           {success && (
             <div
@@ -450,6 +464,7 @@ export default function CategoriesPage({ embedded = false }) {
           </section>
         </div>
       </div>
+      {ConfirmDialogElement}
     </>
   );
 }

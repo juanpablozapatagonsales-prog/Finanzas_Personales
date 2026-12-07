@@ -28,3 +28,5 @@ postgrest.conf
 *.njsproj
 *.sln
 *.sw?
+.vercel
+.env*
