@@ -39,7 +39,14 @@ export async function apiRequest(path, { method = 'GET', body, params } = {}) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiClientError(data.message || 'Error en la solicitud', response.status);
+    const error = new ApiClientError(
+      data.message || 'Error en la solicitud',
+      response.status,
+    );
+    if (Number.isInteger(data.transactionsCount)) {
+      error.transactionsCount = data.transactionsCount;
+    }
+    throw error;
   }
   return data;
 }
@@ -47,6 +54,7 @@ export async function apiRequest(path, { method = 'GET', body, params } = {}) {
 export const apiClient = {
   get: (path, params) => apiRequest(path, { params }),
   post: (path, body) => apiRequest(path, { method: 'POST', body }),
+  patch: (path, body) => apiRequest(path, { method: 'PATCH', body }),
   put: (path, body) => apiRequest(path, { method: 'PUT', body }),
   delete: (path) => apiRequest(path, { method: 'DELETE' }),
 };

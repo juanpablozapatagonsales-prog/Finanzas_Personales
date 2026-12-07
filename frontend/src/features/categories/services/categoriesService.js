@@ -24,3 +24,9 @@ export function updateCategoryRequest(id, categoryData) {
 export function deleteCategoryRequest(id) {
   return apiClient.delete(`/api/categories/${id}`);
 }
+
+export function reassignCategoryTransactionsRequest(id, targetCategoryId) {
+  return apiClient.patch(`/api/categories/${id}/reassign`, {
+    targetCategoryId,
+  });
+}

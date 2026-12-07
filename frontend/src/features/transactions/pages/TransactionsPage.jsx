@@ -44,7 +44,10 @@ export default function TransactionsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
 
-  const [filterForm, setFilterForm] = useState(INITIAL_FILTERS);
+  const [filterForm, setFilterForm] = useState(() => ({
+    ...INITIAL_FILTERS,
+    categoryId: filters.categoryId,
+  }));
   const [filterError, setFilterError] = useState("");
 
   // Actualizar los campos del formulario.
