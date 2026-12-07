@@ -129,11 +129,11 @@ export default function TransactionsPage() {
       {/* NAVEGACIÓN PRINCIPAL */}
       <SiteHeader variant="app" />
 
-      <section className="section">
+      <section className="section fp-page-section">
         <div className="container">
 
           {/* ENCABEZADO */}
-          <div className="level is-mobile mb-5">
+          <div className="level fp-page-header mb-5">
             <div className="level-left">
               <div>
                 <h1 className="title is-3 mb-1">
@@ -175,7 +175,7 @@ export default function TransactionsPage() {
               </p>
             </div>
 
-            <form onSubmit={handleFilterSubmit}>
+            <form className="fp-filter-form" onSubmit={handleFilterSubmit}>
               <div className="columns is-multiline">
 
                 {/* FECHA INICIAL */}
@@ -312,7 +312,7 @@ export default function TransactionsPage() {
               )}
 
               {/* BOTONES */}
-              <div className="field is-grouped is-grouped-right is-grouped-multiline mb-0">
+              <div className="field is-grouped is-grouped-right is-grouped-multiline fp-filter-actions mb-0">
                 <div className="control">
                   <button
                     type="button"

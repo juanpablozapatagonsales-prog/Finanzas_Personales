@@ -1,11 +1,10 @@
-import { TOKEN_KEY } from "../../../shared/services/apiClient.js";
-
-const API_URL = (
-  import.meta.env.VITE_API_URL || "http://localhost:4000"
-).replace(/\/$/, "");
+import {
+  API_BASE_URL,
+  TOKEN_KEY,
+} from "../../../shared/services/apiClient.js";
 
 async function request(path, { method = "GET", body, token } = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: {
       "Content-Type": "application/json",

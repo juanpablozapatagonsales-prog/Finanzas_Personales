@@ -129,9 +129,9 @@ export default function CategoriesPage({ embedded = false }) {
                 aria-hidden="true"
                 style={{
                   display: "inline-block",
-                  width: 13,
-                  height: 13,
-                  borderRadius: 4,
+                  width: ".8125rem",
+                  height: ".8125rem",
+                  borderRadius: ".25rem",
                   backgroundColor: category.color || "#94A3B8",
                   marginRight: 10,
                   flexShrink: 0,
@@ -216,10 +216,10 @@ export default function CategoriesPage({ embedded = false }) {
     <>
       {!embedded && <SiteHeader variant="app" />}
 
-      <PageWrapper className="section" style={{ minHeight: "80vh" }}>
+      <PageWrapper className="section fp-page-section" style={{ minHeight: "80vh" }}>
         <div className="container">
           {/* ENCABEZADO */}
-          <div className="level is-mobile mb-5">
+          <div className="level fp-page-header mb-5">
             <div className="level-left">
               <div>
                 <h2 className="title is-4 mb-1">

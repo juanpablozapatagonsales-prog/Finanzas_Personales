@@ -26,7 +26,7 @@ export default function LandingPage() {
       <header className="fp-hero">
         <div className="container">
           <div className="columns is-vcentered">
-            <div className="column is-6 fp-enter">
+            <div className="column is-12-mobile is-6-desktop fp-enter">
               <h1>Tus finanzas, claras y bajo control.</h1>
               <p className="lead mt-4 mb-5">Registra ingresos y gastos, fija presupuestos por categoría y entiende tu mes en un solo vistazo.</p>
               <div className="buttons">
@@ -34,7 +34,7 @@ export default function LandingPage() {
                 <a className="button is-medium fp-btn-ghost" href="#como-funciona">Cómo funciona</a>
               </div>
             </div>
-            <div className="column is-5 is-offset-1 fp-enter" style={{ animationDelay: '.15s' }}>
+            <div className="column is-12-mobile is-5-desktop is-offset-1-desktop fp-enter" style={{ animationDelay: '.15s' }}>
               <div className="fp-preview" aria-label="Ejemplo de presupuestos del mes">
                 <p className="fp-muted is-size-7">Balance de diciembre</p>
                 <p className="title is-3 fp-income fp-num mb-4">$ 2.270.000</p>
@@ -57,7 +57,7 @@ export default function LandingPage() {
         <div className="box">
           <div className="columns is-vcentered">
             {[[Smartphone, 'Responsive', 'Se adapta a cualquier pantalla'], [Download, 'Instalable (PWA)', 'Funciona sin conexión'], [Lock, 'Acceso seguro', 'Autenticación con JWT']].map(([Icon, t, s]) => (
-              <div key={t} className="column is-4 is-flex is-align-items-center" style={{ gap: '.9rem' }}>
+              <div key={t} className="column is-full-mobile is-one-third-desktop is-flex is-align-items-center" style={{ gap: '.9rem' }}>
                 <span className="fp-chip"><Icon size={22} /></span>
                 <div><p className="has-text-weight-bold">{t}</p><p className="is-size-7 fp-muted">{s}</p></div>
               </div>
@@ -72,7 +72,7 @@ export default function LandingPage() {
           <p className="subtitle has-text-centered mb-6" data-reveal>Los módulos que ordenan tu plata, en una sola app.</p>
           <div className="columns is-multiline">
             {FEATURES.map(({ icon: Icon, title, text }, i) => (
-              <div key={title} className="column is-4" data-reveal style={{ '--d': `${(i % 3) * 0.1}s` }}>
+              <div key={title} className="column is-full-mobile is-half-tablet is-one-third-desktop" data-reveal style={{ '--d': `${(i % 3) * 0.1}s` }}>
                 <div className="box is-hover" style={{ height: '100%' }}>
                   <span className="fp-chip is-orange mb-3"><Icon size={22} /></span>
                   <h3 className="title is-5 mb-2">{title}</h3>
