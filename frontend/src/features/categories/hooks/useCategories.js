@@ -6,6 +6,7 @@ import {
   createCategoryRequest,
   updateCategoryRequest,
   deleteCategoryRequest,
+  reassignCategoryTransactionsRequest,
 } from "../services/categoriesService.js";
 
 // Ordenar categorías por tipo y nombre.
@@ -150,8 +151,30 @@ export function useCategories() {
 
       return true;
     } catch (err) {
+      if (err.status === 409 && Number.isInteger(err.transactionsCount)) {
+        return {
+          conflict: true,
+          transactionsCount: err.transactionsCount,
+        };
+      }
+
       setError(err.message || "No se pudo eliminar la categoría.");
 
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const reassignCategoryTransactions = async (id, targetCategoryId) => {
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      return await reassignCategoryTransactionsRequest(id, targetCategoryId);
+    } catch (err) {
+      setError(err.message || "No se pudieron mover los movimientos.");
       return false;
     } finally {
       setSaving(false);
@@ -174,6 +197,7 @@ export function useCategories() {
     addCategory,
     editCategory,
     removeCategory,
+    reassignCategoryTransactions,
     clearMessages,
   };
 }

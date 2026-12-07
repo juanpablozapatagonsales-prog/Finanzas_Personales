@@ -21,7 +21,12 @@ export function useTransactions() {
   const [transactions, setTransactions] = useState([]);
   const [categories, setCategories] = useState([]);
 
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(() => {
+    const query = window.location.hash.split("?")[1] || "";
+    const categoryId = new URLSearchParams(query).get("categoryId") || "";
+
+    return { ...EMPTY_FILTERS, categoryId };
+  });
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

@@ -12,6 +12,7 @@ import {
 
 import { useCategories } from "../hooks/useCategories.js";
 import CategoryForm from "../components/CategoryForm.jsx";
+import CategoryReassignmentModal from "../components/CategoryReassignmentModal.jsx";
 
 import { useAuth } from "../../auth/hooks/useAuth.js";
 import SiteHeader from "../../../shared/components/SiteHeader.jsx";
@@ -28,6 +29,8 @@ export default function CategoriesPage({ embedded = false }) {
     addCategory,
     editCategory,
     removeCategory,
+    reassignCategoryTransactions,
+    loadCategories,
     clearMessages,
   } = useCategories();
 
@@ -40,6 +43,7 @@ export default function CategoriesPage({ embedded = false }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [search, setSearch] = useState("");
+  const [deleteConflict, setDeleteConflict] = useState(null);
 
   const filteredCategories = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -105,10 +109,62 @@ export default function CategoriesPage({ embedded = false }) {
       message: `¿Seguro que deseas eliminar la categoría "${category.name}"? Esta operación no se puede deshacer.`,
       onConfirm: async () => {
         clearMessages();
-        await removeCategory(category.id);
+        const result = await removeCategory(category.id);
+
+        if (result?.conflict) {
+          setDeleteConflict({
+            category,
+            transactionsCount: result.transactionsCount,
+          });
+        }
       },
     });
   };
+
+  const handleReassignAndDelete = async (targetCategoryId) => {
+    if (!deleteConflict) return;
+
+    const categoryId = deleteConflict.category.id;
+    const reassignment = await reassignCategoryTransactions(
+      categoryId,
+      targetCategoryId,
+    );
+
+    if (!reassignment) {
+      setDeleteConflict(null);
+      return;
+    }
+
+    const deletion = await removeCategory(categoryId);
+
+    if (deletion === true) {
+      setDeleteConflict(null);
+      await loadCategories();
+      return;
+    }
+
+    if (deletion?.conflict) {
+      setDeleteConflict((current) =>
+        current
+          ? {
+              ...current,
+              transactionsCount: deletion.transactionsCount,
+            }
+          : current,
+      );
+      return;
+    }
+
+    setDeleteConflict(null);
+  };
+
+  const reassignmentTargets = deleteConflict
+    ? categories.filter(
+        (category) =>
+          String(category.id) !== String(deleteConflict.category.id) &&
+          category.type === deleteConflict.category.type,
+      )
+    : [];
 
   const renderCategory = (category) => {
     const monthlyLimit =
@@ -316,11 +372,9 @@ export default function CategoriesPage({ embedded = false }) {
           </div>
 
           {/* MENSAJES */}
-          {error && /movimientos asociados/i.test(error) ? (
+          {error && (
             <div className="notification is-warning is-light is-flex is-align-items-center is-justify-content-space-between" role="alert">
-              <p className="mb-0 pr-4">
-                No se puede eliminar esta categoría porque tiene movimientos asociados. Elimina o reasigna esos movimientos primero.
-              </p>
+              <p className="mb-0 pr-4">{error}</p>
               <button
                 type="button"
                 className="delete"
@@ -328,15 +382,7 @@ export default function CategoriesPage({ embedded = false }) {
                 onClick={clearMessages}
               />
             </div>
-          ) : error ? (
-            <div
-              className="notification is-danger is-light"
-              role="alert"
-            >
-              <strong>No se pudo completar la operación.</strong>
-              <p>{error}</p>
-            </div>
-          ) : null}
+          )}
 
           {success && (
             <div
@@ -465,6 +511,17 @@ export default function CategoriesPage({ embedded = false }) {
         </div>
       </div>
       {ConfirmDialogElement}
+      {deleteConflict && (
+        <CategoryReassignmentModal
+          isOpen
+          category={deleteConflict.category}
+          transactionsCount={deleteConflict.transactionsCount}
+          targetCategories={reassignmentTargets}
+          loading={saving}
+          onCancel={() => setDeleteConflict(null)}
+          onReassign={handleReassignAndDelete}
+        />
+      )}
     </>
   );
 }
