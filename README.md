@@ -191,9 +191,8 @@ El historial de Git contiene las ramas `main`, `develop` y `feature/*`; también
 Identidades que aparecen como autoras en el historial de Git:
 
 - Jose Isamel Diaz Vidarte
-- juandeveloper
-- juanpablozapatagonsales
-- Natalia
-- natasuarez
-- ronald2703-gib
-- sebas17-code
+- 
+- juan pablo zapata
+- Natalia suarez
+- ronald luna
+- sebastian monsalve
